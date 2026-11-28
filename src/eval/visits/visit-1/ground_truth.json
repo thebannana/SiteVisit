@@ -1,0 +1,65 @@
+{
+  "visitId": "visit-1",
+  "speakerRoles": { "Speaker 1": "Consultant", "Speaker 2": "Homeowner", "Speaker 3": "Homeowner" },
+  "expectedFlags": ["meter_cabinet", "dimensions", "grid_rules"],
+  "optionalFlags": ["heating"],
+  "items": {
+    "PV: Basic customer information > Desired system size in kWp": { "radio": ["10-15 kWp"], "src": "seg 222/225: 10.8 kWp, 'Ten, eleven is plenty'" },
+    "PV: Basic customer information > Does the customer want smart energy management?": { "radio": ["Yes"], "src": "seg 236-237: energy manager 'That makes sense'" },
+    "PV: Basic customer information > When should the project be carried out?": { "radio": ["In 4-6 months"], "src": "seg 294: 'four, five, six months from now'" },
+    "PV: Basic customer information > Competing offer received?": { "lenient": true, "src": "seg 268/290: brother's offer, 'getting more offers' (none received for this house yet)" },
+
+    "PV: Building and scaffolding > Is the building listed (heritage protection)?": { "missing": true, "src": "never discussed" },
+    "PV: Building and scaffolding > Ownership": { "radio": ["Owner and primary residence"], "src": "seg 81/143: 'when we bought the place', live there" },
+    "PV: Building and scaffolding > Can scaffolding be put up?": { "radio": ["Yes"], "src": "seg 187-192" },
+    "PV: Building and scaffolding > Scaffolding area": { "image": { "Scaffolding area on every side of the house that needs it": ["pg4729", "63anpk"] } },
+
+    "PV: Roof planning > Photos of the roof surfaces": { "image": { "Roof surfaces to cover": ["2ev91n"] }, "src": "garage roof (89lk0k) left out, seg 207" },
+    "PV: Roof planning > Roof pitch": { "freetext": [["28"]], "src": "seg 210: drone says 28 degrees (earlier guess 25)" },
+    "PV: Roof planning > Tile type": { "radio": ["Frankfurt pan tile"], "status": ["filled", "conflict"], "src": "seg 211-212: homeowner guessed beaver tails, consultant: Frankfurt pan tiles" },
+    "PV: Roof planning > Photo of a roof tile": { "image": { "Roof tile": ["x5hset"] } },
+
+    "PV: Meter cabinet > Photos of the meter cabinet": { "image": { "Open meter cabinet": ["hsizg1", "dojgfx"] } },
+    "PV: Meter cabinet > Meter cabinet replacement": { "radio": ["Yes"], "src": "seg 156: 'this whole cabinet has to go'" },
+    "PV: Meter cabinet > Meter cabinet number": { "lenient": true, "src": "AMBIGUOUS (open question for Reonic): meter serial 1esy1161204937 (seg 151) vs. a label on the cabinet itself" },
+
+    "HP: Basic planning information > How is hot water supplied?": { "checkbox": ["Hot water storage tank", "Instantaneous water heater"], "src": "seg 114-116" },
+    "HP: Basic planning information > Is there a solar thermal system?": { "radio": ["No"], "src": "seg 23-25: only considered, not installed" },
+    "HP: Basic planning information > Photos of the solar thermal system": { "image": { "Solar thermal system, outside view": [] } },
+    "HP: Basic planning information > More information about the hot water": { "freetext": [["160"]], "src": "seg 114: 160 litre tank" },
+
+    "HP: Indoor technical feasibility > Photos of the current heating system": { "image": { "Current heating system": ["dp3avy"] } },
+    "HP: Indoor technical feasibility > What are the dimensions of the narrowest and lowest passage on the way to the room where the new heat pump's indoor unit will stand?": { "freetext": [["72"], ["192", "1.92", "1,92"]], "src": "seg 100: door 72 wide, 1.92 high" },
+    "HP: Indoor technical feasibility > Location of the new heat pump's indoor unit": { "image": { "Location of the heat pump indoor unit": ["3pcwxa"] } },
+    "HP: Indoor technical feasibility > Wall penetration, inside": { "image": { "Wall penetration, inside": ["ts3bdc"] } },
+
+    "HP: Outdoor technical feasibility > Heat pump location outdoors": { "image": { "Location, showing some of the surroundings": ["qodve7"] } },
+    "HP: Outdoor technical feasibility > Wall penetration, outside": { "image": { "Wall penetration, outside": ["djus69"] } },
+    "HP: Outdoor technical feasibility > How far is the heat pump's location from neighbouring buildings?": { "radio": ["10-20 m"], "src": "seg 180: about 14 m" },
+
+    "PV system > Customer's date of birth": { "freetext": [["1966"], ["17"]], "src": "seg 316-317: wife, 17 March 1966" },
+    "PV system > Option for reduced grid fees (§ 14a EnWG)": { "radio": ["Module 1"], "src": "seg 165-166" },
+    "PV system > Connection to the control box": { "missing": true, "src": "never discussed" },
+    "PV system > Existing PV system (incl. balcony solar)": { "radio": ["No"], "src": "seg 228-229" },
+    "PV system > Meter number": { "freetext": [["1esy1161204937"]], "src": "seg 151" },
+    "PV system > Meter location": { "freetext": [["hall", "stair"]], "src": "seg 136: hallway under the basement stairs" },
+    "PV system > If meters are merged: both meter numbers": { "freetext": [["1esy1161204937"], ["1emh0015882306"]], "src": "seg 151, 155" },
+    "PV system > Property type": { "radio": ["Single-family house"], "src": "seg 144-145" },
+    "PV system > Meters need merging?": { "radio": ["Yes"], "src": "seg 150" },
+    "PV system > Meter change needed?": { "radio": ["Yes"], "src": "seg 158: swapped for a two-way meter" },
+    "PV system > Photo of meter 1.8.0 (readable meter number and reading)": { "image": { "Meter 1.8.0 (readable meter number and reading)": ["r6syot"] }, "src": "dojgfx has glare, retaken (seg 140)" },
+    "PV system > Photo of meter 2.8.0 (readable meter number and reading)": { "image": { "Meter 2.8.0": [] }, "src": "seg 154: nothing fed in yet" },
+    "PV system > Photo of the service connection box": { "image": { "Service connection box": ["g9h527"] } },
+    "PV system > Photo or file of the power of attorney": { "image": { "Power of attorney": [] }, "src": "seg 318: sent with the offer" },
+    "PV system > Photo quality check": { "checkboxParts": { "No distracting reflections": true, "Correct brightness (adjust the brightness settings)": true } },
+
+    "Heat pump > Customer's date of birth": { "freetext": [["1966"], ["17"]] },
+    "Heat pump > Option for reduced grid fees (§ 14a EnWG)": { "radio": ["Module 1"] },
+    "Heat pump > Connection to the control box": { "missing": true },
+    "Heat pump > Meter number": { "freetext": [["1esy1161204937"]] },
+    "Heat pump > Meter location": { "freetext": [["hall", "stair"]] },
+    "Heat pump > Apply for a meter?": { "radio": ["No"], "src": "seg 166-167: no separate meter" },
+    "Heat pump > Photo of meter 1.8.0 (readable meter number and reading)": { "image": { "Meter 1.8.0 (readable meter number and reading)": ["r6syot"] } },
+    "Heat pump > Photo or file of the power of attorney": { "image": { "Power of attorney": [] } }
+  }
+}

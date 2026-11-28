@@ -1,0 +1,1054 @@
+{
+  "generatedAt": "2026-11-28T15:48:38.711Z",
+  "model": "gemini-3.8-flash",
+  "count": 48,
+  "images": [
+    {
+      "fileName": "Gemini_Generated_Image_1l7ird1l7ird1l7i.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_1l7ird1l7ird1l7i.jpeg",
+      "category": "meter_cabinet_open",
+      "secondaryCategories": [
+        "meter_reading"
+      ],
+      "description": "Open historic metal electrical enclosure mounted on an exposed brick wall. Inside is a black Ferraris mechanical electricity meter and four porcelain Diazed screw-in fuses on a wooden backplate, with disorganized wiring.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "old_meter_cabinet",
+        "screw_fuses",
+        "wooden_meter_board",
+        "no_free_meter_slot"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good lighting and focus, meter dials are slightly distant but clearly discernible."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_1q04fs1q04fs1q04.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_1q04fs1q04fs1q04.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "scaffolding_area"
+      ],
+      "description": "Gable roof of a detached residential house covered with weathered interlocking roof tiles. An existing array of 8 solar panels/collectors is mounted in a 4x2 layout on the lower left portion of the roof slope. A central chimney is positioned along the ridge. A lawn and surrounding garden surround the facade, indicating the ground space for scaffolding.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [
+        "roof_obstacles_dormers_chimney"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear overview shot of the roof slope and adjacent grounds under overcast natural lighting."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_299wuk299wuk299w.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_299wuk299wuk299w.jpeg",
+      "category": "meter_cabinet_open",
+      "secondaryCategories": [
+        "meter_reading"
+      ],
+      "description": "An open, outdated plastic surface-mounted electrical distribution cabinet mounted on a basement concrete wall. Inside is an old mechanical Ferraris electricity meter, untidy cable routing along the sides, a rotary main switch, and a small row of miniature circuit breakers on the right.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "kWh"
+      ],
+      "hazards": [
+        "old_meter_cabinet",
+        "no_free_meter_slot"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Direct lighting from an overhead bare light bulb creates uneven illumination, but components are clearly visible."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_2ev91n2ev91n2ev9.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_2ev91n2ev91n2ev9.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "scaffolding_area"
+      ],
+      "description": "Full street-level view of a residential house with a dark pitched roof featuring interlocking tiles and dormers. A large mature deciduous tree directly in front of the house significantly shades and obstructs parts of the roof surface. Overhead power lines run horizontally near the top left/right.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [
+        "tree_shading",
+        "roof_obstacles_dormers",
+        "overhead_cables"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Large tree significantly obstructs the roof surface and casts uneven shadows."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_2lwd9u2lwd9u2lwd.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_2lwd9u2lwd9u2lwd.jpeg",
+      "category": "heating_system",
+      "secondaryCategories": [
+        "indoor_unit_location"
+      ],
+      "description": "Basement boiler room featuring an older floor-standing heating boiler with a front burner unit mounted on a concrete base, connected to a brick chimney via a metallic exhaust pipe. In the background behind a retaining block wall are two large oil/storage tanks with connecting pipework.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "dampness_on_walls",
+        "cluttered_area"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear overview shot of the heating system and boiler room."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_3pcwxa3pcwxa3pcw.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_3pcwxa3pcwxa3pcw.jpeg",
+      "category": "indoor_unit_location",
+      "secondaryCategories": [
+        "heating_system"
+      ],
+      "description": "Basement utility room overview showing tiled floor space with a floor drain, suitable for heat pump indoor unit or buffer cylinder placement. On the left wall, an existing wall-mounted gas boiler with insulated piping and a yellow gas line is visible. The rear concrete wall shows surface moisture/efflorescence, and metal storage shelving stands against the back right wall.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "drainage_shaft_nearby",
+        "damp_walls"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear wide shot of the basement installation area."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_5cq8xi5cq8xi5cq8.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_5cq8xi5cq8xi5cq8.jpeg",
+      "category": "outdoor_unit_location",
+      "secondaryCategories": [
+        "scaffolding_area"
+      ],
+      "description": "Outdoor garden area along the side wall of a residential building, showing a paved pathway, lawn, basement window, rainwater downspout, and wooden fence at the back, suitable for heat pump outdoor unit placement or scaffolding.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_63anpk63anpk63an.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_63anpk63anpk63an.jpeg",
+      "category": "scaffolding_area",
+      "secondaryCategories": [
+        "outdoor_unit_location",
+        "roof_to_cover"
+      ],
+      "description": "Exterior view of the house facade and attached glass conservatory, showing the surrounding ground area. The terrain in front of the wall is severely sloped, partially excavated, and overgrown with thick bushes and brambles, posing challenges for scaffolding erection or outdoor heat pump installation.",
+      "detectedTileType": "Pantile",
+      "ocrText": [],
+      "hazards": [
+        "uneven_ground",
+        "overgrown_vegetation",
+        "steep_slope_excavation"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good overall exterior view with wide-angle perspective."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_6rqpx36rqpx36rqp.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_6rqpx36rqpx36rqp.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "scaffolding_area",
+        "outdoor_unit_location"
+      ],
+      "description": "Front elevation of a detached single-family house showing a pitched roof clad with concrete pantiles. The roof features two skylights and a brick chimney stack. Overhead power lines run along the top of the property. The front yard contains garden beds, shrubs, and access pathways.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [
+        "roof_obstacles_dormers_chimney",
+        "overhead_power_lines"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good overall exterior view showing the full roof geometry and facade."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_7fn4l17fn4l17fn4.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_7fn4l17fn4l17fn4.jpeg",
+      "category": "meter_reading",
+      "secondaryCategories": [
+        "meter_cabinet_open"
+      ],
+      "description": "Close-up photo of a digital electricity meter display showing OBIS code 1.8.0 and consumption reading.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "1.8.0 48312.7 kWh"
+      ],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear close-up photograph of the meter display."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "solar_thermal",
+        "scaffolding_area"
+      ],
+      "description": "Pitched roof covered with concrete roof tiles (Frankfurt pan tile) featuring two existing solar thermal flat-plate collectors on the lower left section. A small brick chimney is located at the roof ridge. Surrounding ground area has overgrown vegetation.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [
+        "roof_obstacles_dormers_chimney",
+        "narrow_access"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good overall exterior shot showing the roof slope, existing solar thermal collectors, and ground surroundings."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_89lk0k89lk0k89lk.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_89lk0k89lk0k89lk.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [],
+      "description": "Gravel-ballasted flat roof enclosed by concrete parapet walls with metal flashing. A fixed access ladder is in the foreground, with a central vent pipe and a metal roof access hatch visible on the gravel surface. Surrounding neighborhood visible in the background.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "roof_obstacles_dormers_chimney"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear panoramic/wide-angle shot with good lighting and sharp details."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_a7y88la7y88la7y8.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_a7y88la7y88la7y8.jpeg",
+      "category": "meter_reading",
+      "secondaryCategories": [
+        "meter_cabinet_open"
+      ],
+      "description": "Close-up view of an analog mechanical Ferraris meter showing a reading of 27519.4 kWh with a spinning disc below. Old ceramic screw fuses are visible on the right panel.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "ferraris",
+        "kWh",
+        "275194",
+        "1 ertrain",
+        "220/380V",
+        "5(60)A"
+      ],
+      "hazards": [
+        "old_meter_cabinet",
+        "screw_fuses"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "The meter numbers are sharply in focus and clearly legible; the rotor disc is naturally motion-blurred due to rotation."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_b30evsb30evsb30e.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_b30evsb30evsb30e.jpeg",
+      "category": "heating_system",
+      "secondaryCategories": [
+        "indoor_unit_location"
+      ],
+      "description": "Basement utility room showing an existing heating boiler with flue pipe and red expansion vessel on the right. The center floor features a prepared tiled platform, likely intended for a heat pump indoor unit or buffer tank installation. Exposed masonry walls, copper distribution piping, and basic electrical installations are visible.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "low_ceiling"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Light flare from central bare bulb; photographer's boot visible at the bottom edge."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_boe3nlboe3nlboe3.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_boe3nlboe3nlboe3.jpeg",
+      "category": "outdoor_unit_location",
+      "secondaryCategories": [
+        "scaffolding_area",
+        "roof_to_cover"
+      ],
+      "description": "Exterior side view of a detached single-family house showing a paved walkway, exterior facade with downspout, potential outdoor unit location, and pitched roof with concrete tiles and a skylight.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_dick59dick59dick.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_dick59dick59dick.jpeg",
+      "category": "meter_cabinet_open",
+      "secondaryCategories": [
+        "meter_reading"
+      ],
+      "description": "Open modern meter cabinet showing a digital electronic electricity meter mounted on the left slot with bundled wiring neatly routed around it. On the right are multiple rows of miniature circuit breakers (MCBs) and an auxiliary breaker. The lower compartment is covered.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "CE",
+        "M16"
+      ],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear, well-focused view of the electricity meter and breaker rows."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_djus69djus69djus.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_djus69djus69djus.jpeg",
+      "category": "wall_penetration_outside",
+      "secondaryCategories": [
+        "outdoor_unit_location"
+      ],
+      "description": "Exterior facade of a residential building showing a marked location (white cross) on the basement wall for a planned wall penetration, directly above a light well/grate and below a basement window. An existing pipe and cable penetration is visible on the right wall section. Pavement, installation cable coil, and tools are visible in the foreground.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "31"
+      ],
+      "hazards": [
+        "drainage_shaft_nearby"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_dojgfxdojgfxdojg.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_dojgfxdojgfxdojg.jpeg",
+      "category": "meter_reading",
+      "secondaryCategories": [
+        "meter_cabinet_open"
+      ],
+      "description": "Close-up of an electronic eBZ electricity meter inside a cabinet. The digital display is obscured by a direct flash reflection, making the meter count unreadable. Wiring and circuit breaker module with rusted screws visible on the left.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "eBZ",
+        "Landis+Gyr"
+      ],
+      "hazards": [],
+      "quality": {
+        "hasGlare": true,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Direct flash reflection completely whites out the LCD display, making it impossible to read the current meter value."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_dp3avydp3avydp3a.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_dp3avydp3avydp3a.jpeg",
+      "category": "heating_system",
+      "secondaryCategories": [
+        "indoor_unit_location"
+      ],
+      "description": "Basement utility and storage room with an older wall-hung boiler (Vaillant), red expansion vessel, exposed copper piping, washing machine, storage shelves, and boxes.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "Vaillant",
+        "Elektro-Kleinteile",
+        "Winterkleidung"
+      ],
+      "hazards": [
+        "narrow_access"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good overall wide-angle view of the utility/heating room despite cluttered conditions."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_fyapcnfyapcnfyap.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_fyapcnfyapcnfyap.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "scaffolding_area"
+      ],
+      "description": "Severely blurry and overexposed exterior shot of a residential building showing a pitched roof with a chimney and antenna mast. A gloved finger obstructs the upper-left corner.",
+      "detectedTileType": "Other",
+      "ocrText": [],
+      "hazards": [
+        "roof_obstacles_dormers_chimney"
+      ],
+      "quality": {
+        "hasGlare": true,
+        "isBlurry": true,
+        "tooDark": false,
+        "fingerOrShadow": true,
+        "notes": "Extremely blurry and out of focus, strong lens flare from the sun, and a finger/glove blocking the top left corner."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_g965f0g965f0g965.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_g965f0g965f0g965.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "scaffolding_area",
+        "outdoor_unit_location"
+      ],
+      "description": "Full view of a detached two-story residential house showing a pitched roof covered with weathered red pantiles. The roof features a central roof dormer with a window and a roof-mounted satellite dish. The garden and terrace area below provide ample space for scaffolding setup or an outdoor heat pump unit.",
+      "detectedTileType": "Pantile",
+      "ocrText": [],
+      "hazards": [
+        "roof_obstacles_dormers_chimney",
+        "overhead_cables"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear wide-angle shot taken under good lighting conditions."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_g9h527g9h527g9h5.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_g9h527g9h527g9h5.jpeg",
+      "category": "service_connection_box",
+      "secondaryCategories": [],
+      "description": "Open main service connection box (Hausanschlusskasten / HAK) mounted on a rough basement wall. Inside are three NH blade fuses installed on busbars with heavy supply cables routed from top and bottom. The front cover is removed, leaving electrical connections exposed.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "gL/gG",
+        "CE"
+      ],
+      "hazards": [
+        "open_live_parts"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg",
+      "category": "meter_cabinet_open",
+      "secondaryCategories": [
+        "meter_reading"
+      ],
+      "description": "Historical, severely outdated metal meter box mounted on an unplastered masonry wall. Inside is a wooden backing board housing an electromechanical Ferraris spinning disc electricity meter and four Diazed ceramic screw fuses. Old single-insulated conductors enter through porcelain grommets.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "Ferraris",
+        "DIAZED"
+      ],
+      "hazards": [
+        "old_meter_cabinet",
+        "wooden_meter_board",
+        "screw_fuses",
+        "no_free_meter_slot",
+        "outdated_wiring"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Sharp overview showing complete open enclosure and internal components."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_j2dsl7j2dsl7j2ds.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_j2dsl7j2dsl7j2ds.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "roof_not_to_cover"
+      ],
+      "description": "Corrugated fiber cement or asbestos roof on an outbuilding or annex, showing significant moss, lichen, and weathering. A ventilation pipe protrudes near the ridge, and a metal ladder is positioned against the gutter.",
+      "detectedTileType": "Other",
+      "ocrText": [],
+      "hazards": [
+        "corrugated_asbestos_roof"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_jjtt1yjjtt1yjjtt.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_jjtt1yjjtt1yjjtt.jpeg",
+      "category": "meter_cabinet_open",
+      "secondaryCategories": [
+        "meter_reading"
+      ],
+      "description": "Open older sheet-metal distribution cabinet mounted on a basement concrete wall with an internal wooden backboard. Contains an older black Ferraris induction meter on the left, an electronic digital meter on the right, eight ceramic screw-type fuses (Diazed) at the upper left, and a row of miniature circuit breakers (MCBs) on a top-hat rail at the upper right. Hand-written installation note on the wooden backing board.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "Date: 12.8.15",
+        "Installateur",
+        "eBZ"
+      ],
+      "hazards": [
+        "old_meter_cabinet",
+        "wooden_meter_board",
+        "screw_fuses",
+        "no_free_meter_slot"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good illumination from the overhead bulb; cabinet interior and components are clearly visible."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_jqbxgmjqbxgmjqbx.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_jqbxgmjqbxgmjqbx.jpeg",
+      "category": "service_connection_box",
+      "secondaryCategories": [],
+      "description": "Open service connection box (Hausanschlusskasten) mounted on a concrete wall, equipped with three NH fuse holders labeled '3 x 35 A', showing primary incoming and outgoing conductors.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "3 x 35 A"
+      ],
+      "hazards": [],
+      "quality": {
+        "hasGlare": true,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Direct lighting from an overhead bulb creates a glare point above the box, but all internal details and text remain clear."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_lqvh9llqvh9llqvh.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_lqvh9llqvh9llqvh.jpeg",
+      "category": "other",
+      "secondaryCategories": [],
+      "description": "An electric vehicle (EV) charging station/wallbox mounted on a painted masonry wall inside a garage, with a coiled charging cable, plug holder, electrical conduits, and a parked passenger car nearby.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Well-lit and sharp photograph showing the wallbox installation in the garage."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_lvx4omlvx4omlvx4.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_lvx4omlvx4omlvx4.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "scaffolding_area"
+      ],
+      "description": "Street-level view of a detached single-family home with a pitched gable roof covered in dark concrete roof tiles. The roof features a central chimney and three skylights. A front garden, trees, driveway, and street lamp are located around the building.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [
+        "roof_obstacles_dormers_chimney"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear wide-angle shot taken under overcast lighting conditions."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_lzqddulzqddulzqd.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_lzqddulzqddulzqd.jpeg",
+      "category": "heating_system",
+      "secondaryCategories": [
+        "indoor_unit_location"
+      ],
+      "description": "Basement utility/boiler room with an existing wall-mounted gas boiler, a yellow gas supply pipe, heavily insulated heating pipes, a red diaphragm expansion vessel mounted on the wall, and a floor-standing domestic hot water tank. Concrete/masonry walls with visible weathering and a floor drain.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "low_ceiling",
+        "narrow_access"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Adequate lighting from bare ceiling bulb, full room installation visible."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_n1y805n1y805n1y8.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_n1y805n1y805n1y8.jpeg",
+      "category": "solar_thermal",
+      "secondaryCategories": [
+        "roof_to_cover"
+      ],
+      "description": "Two solar thermal flat plate collectors mounted on an angled roof with concrete Frankfurt pan tiles. External copper pipework with deteriorating insulation leads underneath the collectors.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [
+        "roof_obstacles_dormers_chimney"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_n3dyrxn3dyrxn3dy.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_n3dyrxn3dyrxn3dy.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "roof_tile_closeup"
+      ],
+      "description": "Steep pitched roof covered with traditional clay beaver tail (Biberschwanz) tiles viewed through an open window frame. Several tiles show weathering, moss build-up, and cracks near roof safety hooks.",
+      "detectedTileType": "Beaver tail",
+      "ocrText": [],
+      "hazards": [
+        "damaged_tiles",
+        "cracked_tiles",
+        "steep_roof_pitch"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear view of roof tiles and surface condition from an open window."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_nae5z2nae5z2nae5.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_nae5z2nae5z2nae5.jpeg",
+      "category": "outdoor_unit_location",
+      "secondaryCategories": [
+        "scaffolding_area",
+        "other"
+      ],
+      "description": "Exterior terrace area with wooden deck flooring against a light-yellow rendered house wall. Stacked outdoor furniture covered by a protective tarp, a large terracotta plant pot, an outdoor hose reel, and an exterior wall light are visible along the building facade.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_o3qo1so3qo1so3qo.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_o3qo1so3qo1so3qo.jpeg",
+      "category": "outdoor_unit_location",
+      "secondaryCategories": [
+        "wall_penetration_outside"
+      ],
+      "description": "Gravel pathway between two exterior walls showing multiple drilled core wall penetrations and cable conduit on the right facade, coiled installation cable on the left, and a refuse container in the middle.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "narrow_access"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_pg4729pg4729pg47.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_pg4729pg4729pg47.jpeg",
+      "category": "scaffolding_area",
+      "secondaryCategories": [
+        "outdoor_unit_location"
+      ],
+      "description": "Side elevation of a residential building showing a paved walkway, basement windows, downspout, garden area with hedges, and roof overhang suitable for scaffolding setup or heat pump outdoor unit positioning.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "narrow_access"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_qej4l7qej4l7qej4.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_qej4l7qej4l7qej4.jpeg",
+      "category": "meter_cabinet_open",
+      "secondaryCategories": [
+        "meter_reading"
+      ],
+      "description": "Open modern wall-mounted meter cabinet with an electronic digital electricity meter on the upper left, distributor rows with circuit breakers and RCD on the upper right, and a closed lower connection space panel.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "CE",
+        "M"
+      ],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_qodve7qodve7qodv.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_qodve7qodve7qodv.jpeg",
+      "category": "outdoor_unit_location",
+      "secondaryCategories": [
+        "scaffolding_area",
+        "wall_penetration_outside"
+      ],
+      "description": "Outdoor garden area beside a residential house with wooden pegs marking the planned foundation site for a heat pump outdoor unit. A coiled cable or conduit is lying on the grass next to the marked location.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good daylight overview of the potential heat pump installation site and boundary fence."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_qonin4qonin4qoni.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_qonin4qonin4qoni.jpeg",
+      "category": "roof_to_cover",
+      "secondaryCategories": [
+        "scaffolding_area"
+      ],
+      "description": "Exterior view of a historic two-story half-timbered house (Fachwerk) with a steep pitched gable roof. The roof is covered with aged clay tiles exhibiting moss growth, with a masonry chimney on the ridge, an overhead power line bracket/mast, and roof access window/skylight. The area in front features a cobblestone street.",
+      "detectedTileType": "Flat tile",
+      "ocrText": [
+        "25"
+      ],
+      "hazards": [
+        "overhead_power_lines",
+        "roof_obstacles_dormers_chimney",
+        "moss_algae_on_roof",
+        "heritage_protection_likely"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good clear central image; background blurred borders applied to fit square aspect ratio."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_qsucfrqsucfrqsuc.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_qsucfrqsucfrqsuc.jpeg",
+      "category": "roof_tile_closeup",
+      "secondaryCategories": [
+        "roof_to_cover"
+      ],
+      "description": "Close-up view from an open roof window showing an aged pitched roof tiled with beaver tail (Biberschwanz) clay tiles. Several tiles exhibit moss growth and weathering, with visible cracked and broken tiles in the center.",
+      "detectedTileType": "Beaver tail",
+      "ocrText": [],
+      "hazards": [
+        "damaged_roof_tiles"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good clear photo showing tile condition and damage taken from a roof window."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_r6syotr6syotr6sy.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_r6syotr6syotr6sy.jpeg",
+      "category": "meter_reading",
+      "secondaryCategories": [
+        "meter_cabinet_open"
+      ],
+      "description": "Close-up view of an electronic digital electricity meter display mounted on a DIN rail inside a meter cabinet. The digital LCD indicates OBIS code 1.8.0 with a value of 48312.7 kWh, and an optical pulse LED is lit red on the right.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "1.8.0",
+        "48312.7 kWh"
+      ],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear, focused image of the digital meter reading."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_rmd9u5rmd9u5rmd9.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_rmd9u5rmd9u5rmd9.jpeg",
+      "category": "meter_cabinet_open",
+      "secondaryCategories": [
+        "meter_reading"
+      ],
+      "description": "Wall-mounted meter cabinet in a hallway with top door open. A modern digital electricity meter is installed on the lower DIN rail section, with circuit breakers and wiring neatly bundled above. A closed lower compartment is visible below.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Meter text and display are too distant to read serial numbers or kWh values accurately."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_sevd9xsevd9xsevd.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_sevd9xsevd9xsevd.jpeg",
+      "category": "meter_cabinet_open",
+      "secondaryCategories": [
+        "meter_reading"
+      ],
+      "description": "Open modern surface-mounted meter and distribution cabinet installed on a concrete wall. Contains a digital electronic electricity meter at the top left, an auxiliary/APZ compartment cover at the top right, and a DIN rail with circuit breakers and empty space at the bottom.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "CE",
+        "TN 10/1K"
+      ],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Good overall lighting and visibility, though text on the digital meter display is slightly distant to read precise digits."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_ts3bdcts3bdcts3b.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_ts3bdcts3bdcts3b.jpeg",
+      "category": "wall_penetration_inside",
+      "secondaryCategories": [
+        "service_connection_box"
+      ],
+      "description": "Indoor view of a white-painted masonry wall with a pencil crosshair marking a planned wall penetration/core drill hole near the floor. A vertical copper pipe secured with a pipe clamp runs into the concrete floor on the left, and an older metal electrical enclosure is visible on the right next to coiled cable.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_ud0zlwud0zlwud0z.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_ud0zlwud0zlwud0z.jpeg",
+      "category": "roof_tile_closeup",
+      "secondaryCategories": [
+        "roof_to_cover"
+      ],
+      "description": "View of the lower roof edge from a ladder, showing concrete roof tiles with visible lichen and weathering, along with a metal gutter.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear, well-focused close-up of the roof tile profile and eave."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_vytndzvytndzvytn.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_vytndzvytndzvytn.jpeg",
+      "category": "heating_system",
+      "secondaryCategories": [
+        "other"
+      ],
+      "description": "Small under-sink hot water storage unit (Untertischspeicher / boiler) installed beneath a bathroom washbasin, showing copper and flexible hose plumbing connections and a nearby electrical socket.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": ""
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_x5hsetx5hsetx5hs.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_x5hsetx5hsetx5hs.jpeg",
+      "category": "roof_tile_closeup",
+      "secondaryCategories": [
+        "roof_to_cover"
+      ],
+      "description": "Close-up view of weathered concrete roof tiles (Frankfurt pan tile profile) showing lichen and moss accumulation, with the edge of a gutter and an access ladder positioned against the eaves.",
+      "detectedTileType": "Frankfurt pan tile",
+      "ocrText": [],
+      "hazards": [],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear detail of tile profile, interlocking joints, and surface condition."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_xue694xue694xue6.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_xue694xue694xue6.jpeg",
+      "category": "heating_system",
+      "secondaryCategories": [
+        "indoor_unit_location"
+      ],
+      "description": "Basement utility area showing a wall-mounted gas heating unit, a red expansion vessel, complex copper piping with yellow gas line, a floor-standing domestic hot water tank, and a surface-mounted electricity meter on the right wall.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "old_meter_cabinet"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear wide overview of the heating system and installation space."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_y6e1xey6e1xey6e1.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_y6e1xey6e1xey6e1.jpeg",
+      "category": "heating_system",
+      "secondaryCategories": [
+        "indoor_unit_location"
+      ],
+      "description": "Wall-mounted Vaillant gas boiler installed inside a wooden kitchen cabinet enclosure, with exposed piping and electrical outlets below it.",
+      "detectedTileType": "None",
+      "ocrText": [
+        "Vaillant"
+      ],
+      "hazards": [
+        "narrow_access"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": false,
+        "fingerOrShadow": false,
+        "notes": "Clear photo, center image framed by mirrored side panels."
+      }
+    },
+    {
+      "fileName": "Gemini_Generated_Image_z587n9z587n9z587.jpeg",
+      "fileUrl": "/demo-data/images/Gemini_Generated_Image_z587n9z587n9z587.jpeg",
+      "category": "service_connection_box",
+      "secondaryCategories": [],
+      "description": "Basement utility area showing a grey plastic service connection box (Hausanschlusskasten - HAK) mounted on a rough masonry wall. Black cables enter and exit the bottom, with conduit going up and down. A water meter with equipotential bonding conductor is visible to the right.",
+      "detectedTileType": "None",
+      "ocrText": [],
+      "hazards": [
+        "narrow_access",
+        "cluttered_area"
+      ],
+      "quality": {
+        "hasGlare": false,
+        "isBlurry": false,
+        "tooDark": true,
+        "fingerOrShadow": false,
+        "notes": "Low-light basement setting, but equipment remains clearly distinguishable."
+      }
+    }
+  ]
+}

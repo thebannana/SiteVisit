@@ -1,0 +1,1839 @@
+{
+  "generatedAt": "2026-11-28T16:57:44.796Z",
+  "model": "gemini-3.8-flash",
+  "stage1Mode": "catalog",
+  "deterministic": [
+    {
+      "name": "Trap 1: junk filter keeps only real images",
+      "passed": true,
+      "detail": "kept [\"images/ok1.jpeg\",\"OK2.PNG\"]"
+    },
+    {
+      "name": "Short IDs: only fillable items, unique, round-trip to UUIDs",
+      "passed": true,
+      "detail": "55/76 items indexed, 86 parts, max UUID length 36 → short IDs ≤ 10 chars"
+    },
+    {
+      "name": "Conditional: nothing answered → show-items hidden, hide-items visible",
+      "passed": true,
+      "detail": "visible = checkbox-c,free-g,radio-r,sig-1,title-1"
+    },
+    {
+      "name": "Conditional: radio=Yes → item show, segment show, block visible",
+      "passed": true,
+      "detail": "visible = checkbox-c,free-f,free-g,image-i1,radio-r,sig-1,title-1"
+    },
+    {
+      "name": "Conditional: radio=No → hide item, segment hidden",
+      "passed": true,
+      "detail": "visible = free-g,radio-r,sig-1,title-1"
+    },
+    {
+      "name": "Conditional: checkbox part ticked → block hidden",
+      "passed": true,
+      "detail": "visible = checkbox-c,free-f,image-i1,radio-r,sig-1,title-1"
+    },
+    {
+      "name": "Conditional: ticked part of a HIDDEN item counts as unfilled",
+      "passed": true,
+      "detail": "visible = free-g,radio-r,sig-1,title-1"
+    },
+    {
+      "name": "Stage 3: radio short part ID maps back to UUID",
+      "passed": true,
+      "detail": "radio-r = \"r-yes\""
+    },
+    {
+      "name": "Stage 3: photo assigned to exact ImagePart slot, deduped, bad index dropped",
+      "passed": true,
+      "detail": "imageParts = {\"i1-p1\":[\"/demo-data/images/roof.jpeg\"]}"
+    },
+    {
+      "name": "Stage 3: another item's part ID rejected → missing",
+      "passed": true,
+      "detail": "checkbox-c = missing"
+    },
+    {
+      "name": "Stage 3: evidence-free answer demoted to missing",
+      "passed": true,
+      "detail": "free-f = missing / Please confirm \"Collector details\" (unverified AI draft: 3 flat collectors)."
+    },
+    {
+      "name": "Stage 3: Signature/Title never emitted, every visible fillable item present",
+      "passed": true,
+      "detail": "items = checkbox-c,free-f,free-g,image-i1,radio-r"
+    }
+  ],
+  "deterministicPassed": true,
+  "summary": {
+    "visits": 3,
+    "failedVisits": [],
+    "precision": 1,
+    "recall": 0.9833333333333334,
+    "fillRate": 0.7393939393939394,
+    "hallucinationRate": 0,
+    "flagRecall": 1,
+    "speakerRoleAccuracy": 1,
+    "trapPassRate": 1,
+    "overall": 0.9950000000000001
+  },
+  "analytics": {
+    "evalByVisit": [
+      {
+        "visitId": "visit-1",
+        "label": "Visit 1 · Becker (heat pump + PV)",
+        "precision": 1,
+        "recall": 0.975,
+        "fillRate": 0.818
+      },
+      {
+        "visitId": "visit-2",
+        "label": "Visit 2 · Fischer (oil + solar thermal → PV, battery, heat pump)",
+        "precision": 1,
+        "recall": 0.975,
+        "fillRate": 0.818
+      },
+      {
+        "visitId": "visit-3",
+        "label": "Visit 3 · Hoffmann (oil → heat pump only, mid-terrace)",
+        "precision": 1,
+        "recall": 1,
+        "fillRate": 0.582
+      }
+    ],
+    "fieldAccuracy": [
+      {
+        "category": "Radio",
+        "accuracy": 0.962,
+        "samples": 52
+      },
+      {
+        "category": "Checkbox",
+        "accuracy": 1,
+        "samples": 5
+      },
+      {
+        "category": "Freetext",
+        "accuracy": 1,
+        "samples": 27
+      },
+      {
+        "category": "Image slots",
+        "accuracy": 1,
+        "samples": 44
+      }
+    ],
+    "stageLatency": [
+      {
+        "stage": "Vision Triage (cached)",
+        "p50Ms": 0,
+        "p95Ms": 2
+      },
+      {
+        "stage": "Transcript Extractor",
+        "p50Ms": 44836,
+        "p95Ms": 48169
+      },
+      {
+        "stage": "Cross-Check & Schema Mapper",
+        "p50Ms": 116172,
+        "p95Ms": 192279
+      },
+      {
+        "stage": "Tavily + ClickHouse",
+        "p50Ms": 0,
+        "p95Ms": 0
+      }
+    ]
+  },
+  "visits": [
+    {
+      "visitId": "visit-1",
+      "score": {
+        "visitId": "visit-1",
+        "label": "Visit 1 · Becker (heat pump + PV)",
+        "precision": 1,
+        "recall": 0.975,
+        "fillRate": 0.8181818181818182,
+        "hallucinationRate": 0,
+        "conflictRecall": null,
+        "flagRecall": 1,
+        "speakerRoleAccuracy": 1,
+        "trapPassRate": 1,
+        "overall": 0.9925000000000002,
+        "counts": {
+          "unitsScored": 47,
+          "answered": 39,
+          "answeredCorrect": 39,
+          "expectedAnswers": 40,
+          "expectedAnswersCorrect": 39,
+          "expectedEmpty": 7,
+          "hallucinated": 0,
+          "lenientSkipped": 2
+        },
+        "fieldAccuracy": [
+          {
+            "category": "Radio",
+            "accuracy": 0.9473684210526315,
+            "samples": 19,
+            "correct": 18
+          },
+          {
+            "category": "Checkbox",
+            "accuracy": 1,
+            "samples": 2,
+            "correct": 2
+          },
+          {
+            "category": "Freetext",
+            "accuracy": 1,
+            "samples": 10,
+            "correct": 10
+          },
+          {
+            "category": "Image slots",
+            "accuracy": 1,
+            "samples": 16,
+            "correct": 16
+          }
+        ],
+        "conflicts": {
+          "expected": [],
+          "detected": [
+            "PV: Roof planning > Tile type",
+            "Heat pump > Photo of meter 1.8.0 (readable meter number and reading)"
+          ],
+          "missed": [],
+          "extra": [
+            "PV: Roof planning > Tile type",
+            "Heat pump > Photo of meter 1.8.0 (readable meter number and reading)"
+          ]
+        },
+        "flags": {
+          "expected": [
+            "meter_cabinet",
+            "dimensions",
+            "grid_rules"
+          ],
+          "produced": [
+            "meter_cabinet",
+            "dimensions",
+            "heating",
+            "grid_rules"
+          ],
+          "missed": [],
+          "unexpected": []
+        },
+        "speakerRoles": [
+          {
+            "speaker": "Speaker 1",
+            "expected": "Consultant",
+            "got": "Consultant",
+            "correct": true
+          },
+          {
+            "speaker": "Speaker 2",
+            "expected": "Homeowner",
+            "got": "Homeowner",
+            "correct": true
+          },
+          {
+            "speaker": "Speaker 3",
+            "expected": "Homeowner",
+            "got": "Homeowner",
+            "correct": true
+          }
+        ],
+        "traps": [
+          {
+            "name": "Trap 1: __MACOSX / ._ junk filtered",
+            "passed": true,
+            "detail": "2 junk inputs, 0 leaked"
+          },
+          {
+            "name": "Trap 2: UUIDs + part ids map back exactly",
+            "passed": true,
+            "detail": "55 items valid"
+          },
+          {
+            "name": "Trap 4: Signature / Title / Description untouched",
+            "passed": true,
+            "detail": "none present"
+          },
+          {
+            "name": "No-hallucination contract (prompts, evidence, conflict notes)",
+            "passed": true,
+            "detail": "all items consistent"
+          },
+          {
+            "name": "Trap 3: transcript quotes verbatim, speaker + timestamp correct",
+            "passed": true,
+            "detail": "81 quotes verified"
+          }
+        ],
+        "units": [
+          {
+            "key": "PV: Basic customer information > Desired system size in kWp",
+            "itemId": "6c27d96c-a094-4a04-a792-66b929c22029",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "10-15 kWp",
+            "got": "10-15 kWp [filled]"
+          },
+          {
+            "key": "PV: Basic customer information > Does the customer want smart energy management?",
+            "itemId": "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": false,
+            "correct": false,
+            "expected": "Yes",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV: Basic customer information > When should the project be carried out?",
+            "itemId": "9e6950c6-70b7-4121-acb7-f4a348826585",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "In 4-6 months",
+            "got": "In 4-6 months [filled]"
+          },
+          {
+            "key": "PV: Building and scaffolding > Is the building listed (heritage protection)?",
+            "itemId": "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV: Building and scaffolding > Ownership",
+            "itemId": "f2e029d6-2700-460b-b79b-1c1789c52e39",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Owner and primary residence",
+            "got": "Owner and primary residence [filled]"
+          },
+          {
+            "key": "PV: Building and scaffolding > Can scaffolding be put up?",
+            "itemId": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "PV: Building and scaffolding > Scaffolding area [Scaffolding area on every side of the house that needs it]",
+            "itemId": "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "pg4729|63anpk",
+            "got": "pg4729,63anpk"
+          },
+          {
+            "key": "PV: Roof planning > Photos of the roof surfaces [Roof surfaces to cover]",
+            "itemId": "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "2ev91n",
+            "got": "2ev91n"
+          },
+          {
+            "key": "PV: Roof planning > Roof pitch",
+            "itemId": "faf31360-166e-49e0-b2e1-0448c2138fc5",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "28",
+            "got": "28° (measured via drone) [filled]"
+          },
+          {
+            "key": "PV: Roof planning > Tile type",
+            "itemId": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Frankfurt pan tile",
+            "got": "Frankfurt pan tile [conflict]"
+          },
+          {
+            "key": "PV: Roof planning > Photo of a roof tile [Roof tile]",
+            "itemId": "8386b490-4831-4fd2-b8b1-2b2029872d15",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "x5hset",
+            "got": "x5hset"
+          },
+          {
+            "key": "PV: Meter cabinet > Photos of the meter cabinet [Open meter cabinet]",
+            "itemId": "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "hsizg1|dojgfx",
+            "got": "hsizg1"
+          },
+          {
+            "key": "PV: Meter cabinet > Meter cabinet replacement",
+            "itemId": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > How is hot water supplied?",
+            "itemId": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+            "category": "Checkbox",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Hot water storage tank + Instantaneous water heater",
+            "got": "Hot water storage tank + Instantaneous water heater [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > Is there a solar thermal system?",
+            "itemId": "1de0a7b5-efbc-484b-8b99-b7894753754a",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "No",
+            "got": "No [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > Photos of the solar thermal system [Solar thermal system, outside view]",
+            "itemId": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          },
+          {
+            "key": "HP: Basic planning information > More information about the hot water",
+            "itemId": "aeea755f-d220-41f8-9175-f22d35fbc349",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "160",
+            "got": "Main domestic hot water is supplied by the central heating boiler via a ~160 l storage tank. The attic shower room has a separate electric instantaneous water heater. [filled]"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Photos of the current heating system [Current heating system]",
+            "itemId": "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "dp3avy",
+            "got": "dp3avy"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > What are the dimensions of the narrowest and lowest passage on the way to the room where the new heat pump's indoor unit will stand?",
+            "itemId": "4de79312-09c1-4786-af04-56ff91d32a12",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "72 & 192/1.92/1,92",
+            "got": "Boiler room door frame (tightest point): 72 cm wide x 192 cm high; basement staircase width: ~85 cm; boiler room ceiling height: 2.02 m. [filled]"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Location of the new heat pump's indoor unit [Location of the heat pump indoor unit]",
+            "itemId": "7715652d-e2de-475b-9653-781ce74620f3",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "3pcwxa",
+            "got": "3pcwxa"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Wall penetration, inside [Wall penetration, inside]",
+            "itemId": "409f7ad8-414c-4014-9461-a28450eae8d7",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "ts3bdc",
+            "got": "ts3bdc"
+          },
+          {
+            "key": "HP: Outdoor technical feasibility > Heat pump location outdoors [Location, showing some of the surroundings]",
+            "itemId": "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "qodve7",
+            "got": "qodve7"
+          },
+          {
+            "key": "HP: Outdoor technical feasibility > Wall penetration, outside [Wall penetration, outside]",
+            "itemId": "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "djus69",
+            "got": "djus69"
+          },
+          {
+            "key": "HP: Outdoor technical feasibility > How far is the heat pump's location from neighbouring buildings?",
+            "itemId": "a2aa5384-bca5-49f5-8528-3055955fa440",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "10-20 m",
+            "got": "10-20 m [filled]"
+          },
+          {
+            "key": "PV system > Customer's date of birth",
+            "itemId": "04111cdb-40ae-4417-a193-33ded8e28e7d",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1966 & 17",
+            "got": "17.03.1966 [filled]"
+          },
+          {
+            "key": "PV system > Option for reduced grid fees (§ 14a EnWG)",
+            "itemId": "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Module 1",
+            "got": "Module 1 [filled]"
+          },
+          {
+            "key": "PV system > Connection to the control box",
+            "itemId": "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV system > Existing PV system (incl. balcony solar)",
+            "itemId": "0c08e347-ba0f-481b-875a-622e45450818",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "No",
+            "got": "No [filled]"
+          },
+          {
+            "key": "PV system > Meter number",
+            "itemId": "02312763-1094-45f4-89a8-7df62a843f2e",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1esy1161204937",
+            "got": "1ESY1161204937 [filled]"
+          },
+          {
+            "key": "PV system > Meter location",
+            "itemId": "28e68255-1c6f-4cec-93a1-f13444060f26",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "hall/stair",
+            "got": "Hallway under the basement stairs [filled]"
+          },
+          {
+            "key": "PV system > If meters are merged: both meter numbers",
+            "itemId": "4e92c68d-178d-421d-bfe0-e730784e6feb",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1esy1161204937 & 1emh0015882306",
+            "got": "1ESY1161204937 and 1EMH0015882306 [filled]"
+          },
+          {
+            "key": "PV system > Property type",
+            "itemId": "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Single-family house",
+            "got": "Single-family house [filled]"
+          },
+          {
+            "key": "PV system > Meters need merging?",
+            "itemId": "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "PV system > Meter change needed?",
+            "itemId": "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "PV system > Photo of meter 1.8.0 (readable meter number and reading) [Meter 1.8.0 (readable meter number and reading)]",
+            "itemId": "2541a74d-d6fb-4c29-b866-1a159bdac688",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "r6syot",
+            "got": "r6syot"
+          },
+          {
+            "key": "PV system > Photo of meter 2.8.0 (readable meter number and reading) [Meter 2.8.0]",
+            "itemId": "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          },
+          {
+            "key": "PV system > Photo of the service connection box [Service connection box]",
+            "itemId": "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "g9h527",
+            "got": "g9h527"
+          },
+          {
+            "key": "PV system > Photo or file of the power of attorney [Power of attorney]",
+            "itemId": "c53e0089-f574-4d16-87e6-12e4046ac946",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          },
+          {
+            "key": "PV system > Photo quality check",
+            "itemId": "148134d0-069e-402e-8098-3799af32c279",
+            "category": "Checkbox",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "✓ No distracting reflections; ✓ Correct brightness (adjust the brightness settings)",
+            "got": "No distracting reflections + Correct brightness (adjust the brightness settings) + No fingers, shadows or other objects in the picture + Important areas photographed from different angles [filled]"
+          },
+          {
+            "key": "Heat pump > Customer's date of birth",
+            "itemId": "6e3005da-1499-4a57-91de-79d6f15719b5",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1966 & 17",
+            "got": "17.03.1966 [filled]"
+          },
+          {
+            "key": "Heat pump > Option for reduced grid fees (§ 14a EnWG)",
+            "itemId": "493519fa-c6eb-463f-bc3b-1585317f8716",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Module 1",
+            "got": "Module 1 [filled]"
+          },
+          {
+            "key": "Heat pump > Connection to the control box",
+            "itemId": "562091a5-de37-4c4a-93a9-500f85b53a52",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "Heat pump > Meter number",
+            "itemId": "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1esy1161204937",
+            "got": "1ESY1161204937 [filled]"
+          },
+          {
+            "key": "Heat pump > Meter location",
+            "itemId": "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "hall/stair",
+            "got": "Hallway under the basement stairs [filled]"
+          },
+          {
+            "key": "Heat pump > Apply for a meter?",
+            "itemId": "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "No",
+            "got": "No [filled]"
+          },
+          {
+            "key": "Heat pump > Photo of meter 1.8.0 (readable meter number and reading) [Meter 1.8.0 (readable meter number and reading)]",
+            "itemId": "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "r6syot",
+            "got": "r6syot"
+          },
+          {
+            "key": "Heat pump > Photo or file of the power of attorney [Power of attorney]",
+            "itemId": "ddae4772-80e2-452f-b0a7-d32d8fc084e9",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          }
+        ],
+        "errors": []
+      },
+      "timings": {
+        "stage1VisionMs": 0,
+        "stage2TranscriptMs": 39912,
+        "stage3CrossCheckMs": 192279,
+        "stage4EnrichmentMs": 0
+      },
+      "claimsExtracted": 50
+    },
+    {
+      "visitId": "visit-2",
+      "score": {
+        "visitId": "visit-2",
+        "label": "Visit 2 · Fischer (oil + solar thermal → PV, battery, heat pump)",
+        "precision": 1,
+        "recall": 0.975,
+        "fillRate": 0.8181818181818182,
+        "hallucinationRate": 0,
+        "conflictRecall": null,
+        "flagRecall": 1,
+        "speakerRoleAccuracy": 1,
+        "trapPassRate": 1,
+        "overall": 0.9925000000000002,
+        "counts": {
+          "unitsScored": 48,
+          "answered": 39,
+          "answeredCorrect": 39,
+          "expectedAnswers": 40,
+          "expectedAnswersCorrect": 39,
+          "expectedEmpty": 8,
+          "hallucinated": 0,
+          "lenientSkipped": 2
+        },
+        "fieldAccuracy": [
+          {
+            "category": "Radio",
+            "accuracy": 0.95,
+            "samples": 20,
+            "correct": 19
+          },
+          {
+            "category": "Checkbox",
+            "accuracy": 1,
+            "samples": 2,
+            "correct": 2
+          },
+          {
+            "category": "Freetext",
+            "accuracy": 1,
+            "samples": 11,
+            "correct": 11
+          },
+          {
+            "category": "Image slots",
+            "accuracy": 1,
+            "samples": 15,
+            "correct": 15
+          }
+        ],
+        "conflicts": {
+          "expected": [],
+          "detected": [
+            "HP: Outdoor technical feasibility > How far is the heat pump's location from neighbouring buildings?",
+            "PV system > Photo of meter 1.8.0 (readable meter number and reading)",
+            "Heat pump > Photo of meter 1.8.0 (readable meter number and reading)"
+          ],
+          "missed": [],
+          "extra": [
+            "HP: Outdoor technical feasibility > How far is the heat pump's location from neighbouring buildings?",
+            "PV system > Photo of meter 1.8.0 (readable meter number and reading)",
+            "Heat pump > Photo of meter 1.8.0 (readable meter number and reading)"
+          ]
+        },
+        "flags": {
+          "expected": [
+            "grid_rules"
+          ],
+          "produced": [
+            "heating",
+            "dimensions",
+            "grid_rules"
+          ],
+          "missed": [],
+          "unexpected": []
+        },
+        "speakerRoles": [
+          {
+            "speaker": "Speaker 1",
+            "expected": "Consultant",
+            "got": "Consultant",
+            "correct": true
+          },
+          {
+            "speaker": "Speaker 2",
+            "expected": "Homeowner",
+            "got": "Homeowner",
+            "correct": true
+          },
+          {
+            "speaker": "Speaker 3",
+            "expected": "Homeowner",
+            "got": "Homeowner",
+            "correct": true
+          },
+          {
+            "speaker": "Speaker 4",
+            "expected": "ReferenceVideo",
+            "got": "ReferenceVideo",
+            "correct": true
+          }
+        ],
+        "traps": [
+          {
+            "name": "Trap 1: __MACOSX / ._ junk filtered",
+            "passed": true,
+            "detail": "3 junk inputs, 0 leaked"
+          },
+          {
+            "name": "Trap 2: UUIDs + part ids map back exactly",
+            "passed": true,
+            "detail": "55 items valid"
+          },
+          {
+            "name": "Trap 4: Signature / Title / Description untouched",
+            "passed": true,
+            "detail": "none present"
+          },
+          {
+            "name": "No-hallucination contract (prompts, evidence, conflict notes)",
+            "passed": true,
+            "detail": "all items consistent"
+          },
+          {
+            "name": "Trap 3: transcript quotes verbatim, speaker + timestamp correct",
+            "passed": true,
+            "detail": "75 quotes verified"
+          }
+        ],
+        "units": [
+          {
+            "key": "PV: Basic customer information > Desired system size in kWp",
+            "itemId": "6c27d96c-a094-4a04-a792-66b929c22029",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "As much as possible",
+            "got": "As much as possible [filled]"
+          },
+          {
+            "key": "PV: Basic customer information > Does the customer want smart energy management?",
+            "itemId": "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": false,
+            "correct": false,
+            "expected": "Yes",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV: Basic customer information > When should the project be carried out?",
+            "itemId": "9e6950c6-70b7-4121-acb7-f4a348826585",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "In 2-3 months",
+            "got": "In 2-3 months [filled]"
+          },
+          {
+            "key": "PV: Basic customer information > Competing offer received?",
+            "itemId": "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV: Building and scaffolding > Is the building listed (heritage protection)?",
+            "itemId": "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "No",
+            "got": "No [filled]"
+          },
+          {
+            "key": "PV: Building and scaffolding > Ownership",
+            "itemId": "f2e029d6-2700-460b-b79b-1c1789c52e39",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Owner and primary residence",
+            "got": "Owner and primary residence [filled]"
+          },
+          {
+            "key": "PV: Building and scaffolding > Can scaffolding be put up?",
+            "itemId": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "PV: Building and scaffolding > Scaffolding area [Scaffolding area on every side of the house that needs it]",
+            "itemId": "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "63anpk",
+            "got": "63anpk"
+          },
+          {
+            "key": "PV: Roof planning > Photos of the roof surfaces [Roof surfaces to cover]",
+            "itemId": "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "lvx4om|6rqpx3|7y7qae|fyapcn",
+            "got": "lvx4om,6rqpx3,7y7qae"
+          },
+          {
+            "key": "PV: Roof planning > Roof pitch",
+            "itemId": "faf31360-166e-49e0-b2e1-0448c2138fc5",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "40",
+            "got": "Approx. 40° on main roof (dormers flatter) [filled]"
+          },
+          {
+            "key": "PV: Roof planning > Tile type",
+            "itemId": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Frankfurt pan tile",
+            "got": "Frankfurt pan tile [filled]"
+          },
+          {
+            "key": "PV: Roof planning > Photo of a roof tile [Roof tile]",
+            "itemId": "8386b490-4831-4fd2-b8b1-2b2029872d15",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "ud0zlw",
+            "got": "ud0zlw"
+          },
+          {
+            "key": "PV: Meter cabinet > Photos of the meter cabinet [Open meter cabinet]",
+            "itemId": "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "sevd9x|dick59",
+            "got": "sevd9x,dick59"
+          },
+          {
+            "key": "PV: Meter cabinet > Meter cabinet replacement",
+            "itemId": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "No",
+            "got": "No [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > How is hot water supplied?",
+            "itemId": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+            "category": "Checkbox",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Hot water storage tank",
+            "got": "Hot water storage tank [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > Is there a solar thermal system?",
+            "itemId": "1de0a7b5-efbc-484b-8b99-b7894753754a",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > Photos of the solar thermal system [Solar thermal system, outside view]",
+            "itemId": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "n1y805|7y7qae",
+            "got": "n1y805"
+          },
+          {
+            "key": "HP: Basic planning information > More information about the hot water",
+            "itemId": "aeea755f-d220-41f8-9175-f22d35fbc349",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "300",
+            "got": "Existing 300 L solar tank under stairs and 200 L in boiler. Two solar collectors defective without spare parts. Planned 300 L DHW cylinder. [filled]"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Photos of the current heating system [Current heating system]",
+            "itemId": "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "2lwd9u|b30evs",
+            "got": "2lwd9u,b30evs"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > What are the dimensions of the narrowest and lowest passage on the way to the room where the new heat pump's indoor unit will stand?",
+            "itemId": "4de79312-09c1-4786-af04-56ff91d32a12",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "76 & 185/1.85/1,85",
+            "got": "Clear passage width 76 cm at door frame; lowest passage height 185 cm under stair vault. [filled]"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Location of the new heat pump's indoor unit [Location of the heat pump indoor unit]",
+            "itemId": "7715652d-e2de-475b-9653-781ce74620f3",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "3pcwxa",
+            "got": "3pcwxa"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Wall penetration, inside [Wall penetration, inside]",
+            "itemId": "409f7ad8-414c-4014-9461-a28450eae8d7",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "ts3bdc",
+            "got": "ts3bdc"
+          },
+          {
+            "key": "HP: Outdoor technical feasibility > Heat pump location outdoors [Location, showing some of the surroundings]",
+            "itemId": "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "o3qo1s|5cq8xi",
+            "got": "5cq8xi"
+          },
+          {
+            "key": "HP: Outdoor technical feasibility > How far is the heat pump's location from neighbouring buildings?",
+            "itemId": "a2aa5384-bca5-49f5-8528-3055955fa440",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "5-10 m",
+            "got": "5-10 m [conflict]"
+          },
+          {
+            "key": "PV system > Customer's date of birth",
+            "itemId": "04111cdb-40ae-4417-a193-33ded8e28e7d",
+            "category": "Freetext",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV system > Option for reduced grid fees (§ 14a EnWG)",
+            "itemId": "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Module 1",
+            "got": "Module 1 [filled]"
+          },
+          {
+            "key": "PV system > Connection to the control box",
+            "itemId": "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV system > Existing PV system (incl. balcony solar)",
+            "itemId": "0c08e347-ba0f-481b-875a-622e45450818",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "PV system > Details of the existing system (kWp, inverter type, year installed)",
+            "itemId": "f730f804-c238-4e42-aa2e-a58745297225",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "800/0.8/0,8 & 2024",
+            "got": "0.8 kWp (2x 400 W panels), 800 W microinverter, installed summer 2024 [filled]"
+          },
+          {
+            "key": "PV system > Meter number",
+            "itemId": "02312763-1094-45f4-89a8-7df62a843f2e",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1esy1161842907",
+            "got": "1ESY1161842907 [filled]"
+          },
+          {
+            "key": "PV system > Meter location",
+            "itemId": "28e68255-1c6f-4cec-93a1-f13444060f26",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "basement/cellar",
+            "got": "Basement utility room, surface-mounted on concrete wall [filled]"
+          },
+          {
+            "key": "PV system > If meters are merged: both meter numbers",
+            "itemId": "4e92c68d-178d-421d-bfe0-e730784e6feb",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1esy1161842907 & 1ebz0104472318",
+            "got": "1ESY1161842907 (main meter) and 1EBZ0104472318 (secondary meter) [filled]"
+          },
+          {
+            "key": "PV system > Property type",
+            "itemId": "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Single-family house",
+            "got": "Single-family house [filled]"
+          },
+          {
+            "key": "PV system > Meters need merging?",
+            "itemId": "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "PV system > Meter change needed?",
+            "itemId": "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "PV system > Photo of meter 1.8.0 (readable meter number and reading) [Meter 1.8.0 (readable meter number and reading)]",
+            "itemId": "2541a74d-d6fb-4c29-b866-1a159bdac688",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "7fn4l1",
+            "got": "7fn4l1"
+          },
+          {
+            "key": "PV system > Photo of meter 2.8.0 (readable meter number and reading) [Meter 2.8.0]",
+            "itemId": "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          },
+          {
+            "key": "PV system > Photo of the service connection box [Service connection box]",
+            "itemId": "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "jqbxgm",
+            "got": "jqbxgm"
+          },
+          {
+            "key": "PV system > Photo or file of the power of attorney [Power of attorney]",
+            "itemId": "c53e0089-f574-4d16-87e6-12e4046ac946",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          },
+          {
+            "key": "PV system > Photo quality check",
+            "itemId": "148134d0-069e-402e-8098-3799af32c279",
+            "category": "Checkbox",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "✗ No distracting reflections; ✓ Correct brightness (adjust the brightness settings)",
+            "got": "Correct brightness (adjust the brightness settings) + No fingers, shadows or other objects in the picture + Important areas photographed from different angles [filled]"
+          },
+          {
+            "key": "Heat pump > Customer's date of birth",
+            "itemId": "6e3005da-1499-4a57-91de-79d6f15719b5",
+            "category": "Freetext",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "Heat pump > Option for reduced grid fees (§ 14a EnWG)",
+            "itemId": "493519fa-c6eb-463f-bc3b-1585317f8716",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Module 1",
+            "got": "Module 1 [filled]"
+          },
+          {
+            "key": "Heat pump > Connection to the control box",
+            "itemId": "562091a5-de37-4c4a-93a9-500f85b53a52",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "Heat pump > Meter number",
+            "itemId": "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1esy1161842907",
+            "got": "1ESY1161842907 (Secondary meter: 1EBZ0104472318) [filled]"
+          },
+          {
+            "key": "Heat pump > Meter location",
+            "itemId": "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "basement/cellar",
+            "got": "Basement [filled]"
+          },
+          {
+            "key": "Heat pump > Apply for a meter?",
+            "itemId": "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "No",
+            "got": "No [filled]"
+          },
+          {
+            "key": "Heat pump > Photo of meter 1.8.0 (readable meter number and reading) [Meter 1.8.0 (readable meter number and reading)]",
+            "itemId": "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "7fn4l1",
+            "got": "7fn4l1"
+          },
+          {
+            "key": "Heat pump > Photo or file of the power of attorney [Power of attorney]",
+            "itemId": "ddae4772-80e2-452f-b0a7-d32d8fc084e9",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          }
+        ],
+        "errors": []
+      },
+      "timings": {
+        "stage1VisionMs": 0,
+        "stage2TranscriptMs": 48169,
+        "stage3CrossCheckMs": 108422,
+        "stage4EnrichmentMs": 0
+      },
+      "claimsExtracted": 54
+    },
+    {
+      "visitId": "visit-3",
+      "score": {
+        "visitId": "visit-3",
+        "label": "Visit 3 · Hoffmann (oil → heat pump only, mid-terrace)",
+        "precision": 1,
+        "recall": 1,
+        "fillRate": 0.5818181818181818,
+        "hallucinationRate": 0,
+        "conflictRecall": 1,
+        "flagRecall": 1,
+        "speakerRoleAccuracy": 1,
+        "trapPassRate": 1,
+        "overall": 1,
+        "counts": {
+          "unitsScored": 33,
+          "answered": 25,
+          "answeredCorrect": 25,
+          "expectedAnswers": 25,
+          "expectedAnswersCorrect": 25,
+          "expectedEmpty": 8,
+          "hallucinated": 0,
+          "lenientSkipped": 10
+        },
+        "fieldAccuracy": [
+          {
+            "category": "Radio",
+            "accuracy": 1,
+            "samples": 13,
+            "correct": 13
+          },
+          {
+            "category": "Checkbox",
+            "accuracy": 1,
+            "samples": 1,
+            "correct": 1
+          },
+          {
+            "category": "Freetext",
+            "accuracy": 1,
+            "samples": 6,
+            "correct": 6
+          },
+          {
+            "category": "Image slots",
+            "accuracy": 1,
+            "samples": 13,
+            "correct": 13
+          }
+        ],
+        "conflicts": {
+          "expected": [
+            "PV: Roof planning > Tile type"
+          ],
+          "detected": [
+            "PV: Roof planning > Tile type",
+            "HP: Indoor technical feasibility > What are the dimensions of the narrowest and lowest passage on the way to the room where the new heat pump's indoor unit will stand?",
+            "HP: Outdoor technical feasibility > How far is the heat pump's location from neighbouring buildings?"
+          ],
+          "missed": [],
+          "extra": [
+            "HP: Indoor technical feasibility > What are the dimensions of the narrowest and lowest passage on the way to the room where the new heat pump's indoor unit will stand?",
+            "HP: Outdoor technical feasibility > How far is the heat pump's location from neighbouring buildings?"
+          ]
+        },
+        "flags": {
+          "expected": [
+            "heating",
+            "dimensions"
+          ],
+          "produced": [
+            "meter_cabinet",
+            "dimensions",
+            "heating"
+          ],
+          "missed": [],
+          "unexpected": []
+        },
+        "speakerRoles": [
+          {
+            "speaker": "Speaker 1",
+            "expected": "Consultant",
+            "got": "Consultant",
+            "correct": true
+          },
+          {
+            "speaker": "Speaker 2",
+            "expected": "Homeowner",
+            "got": "Homeowner",
+            "correct": true
+          }
+        ],
+        "traps": [
+          {
+            "name": "Trap 1: __MACOSX / ._ junk filtered",
+            "passed": true,
+            "detail": "2 junk inputs, 0 leaked"
+          },
+          {
+            "name": "Trap 2: UUIDs + part ids map back exactly",
+            "passed": true,
+            "detail": "55 items valid"
+          },
+          {
+            "name": "Trap 4: Signature / Title / Description untouched",
+            "passed": true,
+            "detail": "none present"
+          },
+          {
+            "name": "No-hallucination contract (prompts, evidence, conflict notes)",
+            "passed": true,
+            "detail": "all items consistent"
+          },
+          {
+            "name": "Trap 3: transcript quotes verbatim, speaker + timestamp correct",
+            "passed": true,
+            "detail": "75 quotes verified"
+          }
+        ],
+        "units": [
+          {
+            "key": "PV: Basic customer information > Desired system size in kWp",
+            "itemId": "6c27d96c-a094-4a04-a792-66b929c22029",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV: Basic customer information > Does the customer want smart energy management?",
+            "itemId": "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV: Basic customer information > When should the project be carried out?",
+            "itemId": "9e6950c6-70b7-4121-acb7-f4a348826585",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV: Building and scaffolding > Is the building listed (heritage protection)?",
+            "itemId": "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
+            "category": "Radio",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(missing)",
+            "got": "(missing)"
+          },
+          {
+            "key": "PV: Building and scaffolding > Ownership",
+            "itemId": "f2e029d6-2700-460b-b79b-1c1789c52e39",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Owner and primary residence",
+            "got": "Owner and primary residence [filled]"
+          },
+          {
+            "key": "PV: Building and scaffolding > Can scaffolding be put up?",
+            "itemId": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "PV: Building and scaffolding > Scaffolding area [Scaffolding area on every side of the house that needs it]",
+            "itemId": "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          },
+          {
+            "key": "PV: Roof planning > Roof pitch",
+            "itemId": "faf31360-166e-49e0-b2e1-0448c2138fc5",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "35",
+            "got": "35° (verified via roofing invoice) [filled]"
+          },
+          {
+            "key": "PV: Roof planning > Tile type",
+            "itemId": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Pantile | Frankfurt pan tile",
+            "got": "Frankfurt pan tile [conflict]"
+          },
+          {
+            "key": "PV: Roof planning > Photo of a roof tile [Roof tile]",
+            "itemId": "8386b490-4831-4fd2-b8b1-2b2029872d15",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "x5hset",
+            "got": "x5hset"
+          },
+          {
+            "key": "PV: Meter cabinet > Photos of the meter cabinet [Open meter cabinet]",
+            "itemId": "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "jjtt1y|1l7ird",
+            "got": "jjtt1y,1l7ird"
+          },
+          {
+            "key": "PV: Meter cabinet > Meter cabinet replacement",
+            "itemId": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Not sure | Yes",
+            "got": "Not sure [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > How is hot water supplied?",
+            "itemId": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+            "category": "Checkbox",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Hot water storage tank + Instantaneous water heater",
+            "got": "Hot water storage tank + Instantaneous water heater [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > Is there a solar thermal system?",
+            "itemId": "1de0a7b5-efbc-484b-8b99-b7894753754a",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Yes",
+            "got": "Yes [filled]"
+          },
+          {
+            "key": "HP: Basic planning information > Photos of the solar thermal system [Solar thermal system, outside view]",
+            "itemId": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "n1y805",
+            "got": "n1y805"
+          },
+          {
+            "key": "HP: Basic planning information > More information about the hot water",
+            "itemId": "aeea755f-d220-41f8-9175-f22d35fbc349",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "300",
+            "got": "300 L hot water storage tank with 2 coils connected to solar thermal; circulation pump runs on timer mornings and evenings; separate electric under-sink water heater at attic washbasin. [filled]"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Photos of the current heating system [Current heating system]",
+            "itemId": "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "2lwd9u|b30evs",
+            "got": "2lwd9u,b30evs"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > What are the dimensions of the narrowest and lowest passage on the way to the room where the new heat pump's indoor unit will stand?",
+            "itemId": "4de79312-09c1-4786-af04-56ff91d32a12",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "185/1.85/1,85 & 71",
+            "got": "Boiler room door: 71 cm wide x 198 cm high; lowest passage under stair beam: 185 cm; room ceiling height: 215 cm. [conflict]"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Location of the new heat pump's indoor unit [Location of the heat pump indoor unit]",
+            "itemId": "7715652d-e2de-475b-9653-781ce74620f3",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "3pcwxa",
+            "got": "3pcwxa"
+          },
+          {
+            "key": "HP: Indoor technical feasibility > Wall penetration, inside [Wall penetration, inside]",
+            "itemId": "409f7ad8-414c-4014-9461-a28450eae8d7",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "ts3bdc",
+            "got": "ts3bdc"
+          },
+          {
+            "key": "HP: Outdoor technical feasibility > Heat pump location outdoors [Location, showing some of the surroundings]",
+            "itemId": "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "5cq8xi",
+            "got": "5cq8xi"
+          },
+          {
+            "key": "HP: Outdoor technical feasibility > Wall penetration, outside [Wall penetration, outside]",
+            "itemId": "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "djus69",
+            "got": "djus69"
+          },
+          {
+            "key": "HP: Outdoor technical feasibility > How far is the heat pump's location from neighbouring buildings?",
+            "itemId": "a2aa5384-bca5-49f5-8528-3055955fa440",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "< 5 m",
+            "got": "< 5 m [conflict]"
+          },
+          {
+            "key": "PV system > Photo of meter 2.8.0 (readable meter number and reading) [Meter 2.8.0]",
+            "itemId": "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          },
+          {
+            "key": "PV system > Photo or file of the power of attorney [Power of attorney]",
+            "itemId": "c53e0089-f574-4d16-87e6-12e4046ac946",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          },
+          {
+            "key": "Heat pump > Customer's date of birth",
+            "itemId": "6e3005da-1499-4a57-91de-79d6f15719b5",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1946 & 11",
+            "got": "11.02.1946 [filled]"
+          },
+          {
+            "key": "Heat pump > Option for reduced grid fees (§ 14a EnWG)",
+            "itemId": "493519fa-c6eb-463f-bc3b-1585317f8716",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "Module 1",
+            "got": "Module 1 [filled]"
+          },
+          {
+            "key": "Heat pump > Connection to the control box",
+            "itemId": "562091a5-de37-4c4a-93a9-500f85b53a52",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "EEBUS (digital)",
+            "got": "EEBUS (digital) [filled]"
+          },
+          {
+            "key": "Heat pump > Meter number",
+            "itemId": "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1itr0057214869",
+            "got": "1ITR0057214869 [filled]"
+          },
+          {
+            "key": "Heat pump > Meter location",
+            "itemId": "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+            "category": "Freetext",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "hall/stair/cellar/basement",
+            "got": "Hallway by the stairs [filled]"
+          },
+          {
+            "key": "Heat pump > Apply for a meter?",
+            "itemId": "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+            "category": "Radio",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "No",
+            "got": "No [filled]"
+          },
+          {
+            "key": "Heat pump > Photo of meter 1.8.0 (readable meter number and reading) [Meter 1.8.0 (readable meter number and reading)]",
+            "itemId": "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+            "category": "Image slots",
+            "expectedAnswer": true,
+            "predictedAnswer": true,
+            "correct": true,
+            "expected": "1l7ird|jjtt1y",
+            "got": "jjtt1y"
+          },
+          {
+            "key": "Heat pump > Photo or file of the power of attorney [Power of attorney]",
+            "itemId": "ddae4772-80e2-452f-b0a7-d32d8fc084e9",
+            "category": "Image slots",
+            "expectedAnswer": false,
+            "predictedAnswer": false,
+            "correct": true,
+            "expected": "(empty)",
+            "got": "(empty)"
+          }
+        ],
+        "errors": []
+      },
+      "timings": {
+        "stage1VisionMs": 2,
+        "stage2TranscriptMs": 44836,
+        "stage3CrossCheckMs": 116172,
+        "stage4EnrichmentMs": 0
+      },
+      "claimsExtracted": 55
+    }
+  ]
+}
