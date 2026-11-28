@@ -355,10 +355,10 @@ function HomeownerSms({
     if (!message.trim()) return setError("Message is empty.");
     setBusy(true);
     setError(null);
-    const r = await postJson<{ messageId?: string }>("/api/integrations/sms", { to, message, itemId, runId });
+    const r = await postJson<{ messageId?: string }>("/api/integrations/sms", { phone: to, missingItems: [message.trim().slice(0, 200)], visitId: runId });
     setBusy(false);
     if (r.kind === "ok") onSent(false);
-    else if (r.kind === "unavailable") onSent(true);
+    else if (r.kind === "unavailable") setError("The SMS service is not reachable right now.");
     else setError(r.message);
   };
 
@@ -366,7 +366,7 @@ function HomeownerSms({
     return (
       <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-2.5 py-2 text-xs text-emerald-800 ring-1 ring-emerald-200">
         <CheckCircle2 className="h-4 w-4" />
-        {sent.demo ? "Queued (demo fallback — SMS route not live yet)" : "SMS sent to homeowner"} ·{" "}
+        {sent.demo ? "Not sent: SMS service unavailable" : "SMS sent to homeowner"} ·{" "}
         {new Date(sent.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
       </div>
     );

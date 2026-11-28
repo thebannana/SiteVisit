@@ -18,6 +18,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import type { Channels } from "@vonage/verify2";
+import { requireUser } from "@/lib/server/session";
 import { z } from "zod";
 import fs from "fs";
 import path from "path";
@@ -71,6 +73,9 @@ function resolvePrivateKey(): string {
 // ---------------------------------------------------------------------------
 
 export async function POST(req: NextRequest) {
+  const auth = await requireUser(); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   // 1. Parse & validate body
   let body: unknown;
   try {
@@ -117,7 +122,7 @@ export async function POST(req: NextRequest) {
       brand,
       workflow: [
         {
-          channel: "sms" as const,
+          channel: "sms" as Channels.SMS,
           to: phone,
         },
       ],

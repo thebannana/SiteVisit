@@ -108,15 +108,26 @@ async function getClient(): Promise<ClickHouseClient | null> {
   if (isDemoMode()) return null;
   if (_client) return _client;
 
-  _client = createClient({
+  const database = process.env.CLICKHOUSE_DATABASE || "reonic_copilot";
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(database)) throw new Error("CLICKHOUSE_DATABASE must be a plain identifier.");
+  const connection = {
     url: process.env.CLICKHOUSE_URL!,
     username: process.env.CLICKHOUSE_USER ?? "default",
     password: process.env.CLICKHOUSE_PASSWORD ?? "",
-    database: process.env.CLICKHOUSE_DATABASE ?? "reonic_copilot",
-  });
+  };
+
+  // Ensure the database exists (a fresh ClickHouse Cloud service only has `default`).
+  const bootstrap = createClient(connection);
+  try {
+    await bootstrap.command({ query: `CREATE DATABASE IF NOT EXISTS ${database}` });
+  } finally {
+    await bootstrap.close();
+  }
+
+  const client = createClient({ ...connection, database });
 
   // Ensure tables exist
-  await _client.exec({
+  await client.command({
     query: `
       CREATE TABLE IF NOT EXISTS copilot_runs (
         run_id        String,
@@ -132,7 +143,7 @@ async function getClient(): Promise<ClickHouseClient | null> {
     `,
   });
 
-  await _client.exec({
+  await client.command({
     query: `
       CREATE TABLE IF NOT EXISTS eval_results (
         eval_id           String,
@@ -148,6 +159,7 @@ async function getClient(): Promise<ClickHouseClient | null> {
     `,
   });
 
+  _client = client; // cache only once setup succeeded
   return _client;
 }
 
@@ -305,10 +317,10 @@ export async function getAnalyticsKPIs(): Promise<AnalyticsKPIs> {
       created_at: string;
     };
 
-    const runsRows = await runsResult.json<RunsRow[]>();
-    const evalsRows = await evalsResult.json<EvalsRow[]>();
-    const flagRows = await flagResult.json<FlagRow[]>();
-    const recentRows = await recentResult.json<RecentRow[]>();
+    const runsRows = await runsResult.json<RunsRow>();
+    const evalsRows = await evalsResult.json<EvalsRow>();
+    const flagRows = await flagResult.json<FlagRow>();
+    const recentRows = await recentResult.json<RecentRow>();
 
     const r = runsRows[0] ?? {
       total_runs: "0",

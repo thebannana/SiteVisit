@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { requireUser } from "@/lib/server/session";
 import { z } from "zod";
 import type { Checklist } from "@/types/checklist.types";
 import { runSiteVisitPipeline } from "@/lib/pipeline/runPipeline";
@@ -157,6 +158,9 @@ async function loadDefaultChecklist(): Promise<Checklist> {
  * fixture (visit-1/2/3), that visit's demo photo set is used.
  */
 export async function POST(req: Request) {
+  const auth = await requireUser(); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   let body: PipelineRequestBody;
   try {
     const contentType = req.headers.get("content-type") ?? "";

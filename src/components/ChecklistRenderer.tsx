@@ -27,11 +27,12 @@ import { cn } from "@/lib/utils";
 import { StatusBadge } from "./StatusBadge";
 import { MiniMarkdown } from "./MiniMarkdown";
 import { segmentKey, type ItemsState, type Visibility } from "./checklistLogic";
+import { formatDateTime } from "@/lib/format";
 
 /** Drag payload used when dragging a photo from the Evidence Inspector / unassigned tray into an ImagePart slot. */
 export const PHOTO_DRAG_TYPE = "application/x-copilot-photo";
 
-export type SignatureRecord = { signedAt: string; phone: string; segmentKey: string };
+export type SignatureRecord = { signedAt: string; signerName: string; segmentKey: string };
 
 type Props = {
   checklist: Checklist;
@@ -42,10 +43,14 @@ type Props = {
   onEditValue: (itemId: string, value: string | string[] | undefined) => void;
   onAddPhotos: (itemId: string, partId: string, urls: string[]) => void;
   onRemovePhoto: (itemId: string, partId: string, url: string) => void;
+  /** Files dropped from the computer into a photo slot (uploaded to the report first). */
+  onUploadPhotos: (itemId: string, partId: string, files: File[]) => void;
   lockedSegments: Set<string>;
   signatures: Record<string, SignatureRecord>;
   onRequestSign: (item: SignatureItem, segKey: string) => void;
   attentionOnly: boolean;
+  /** Closed report: nothing can be edited or signed. */
+  readOnly?: boolean;
 };
 
 
@@ -104,7 +109,8 @@ export function ChecklistRenderer(props: Props) {
                 hiddenCount++;
                 return null;
               }
-              const locked = lockedSegments.has(key);
+              const signedLock = lockedSegments.has(key);
+              const locked = signedLock || !!props.readOnly;
               const segItems = segment.items.filter((item) => {
                 if (!visibility.items.has(item.id)) {
                   hiddenCount++;
@@ -126,7 +132,7 @@ export function ChecklistRenderer(props: Props) {
                     }}
                   >
                     <span>{segment.name}</span>
-                    {locked && (
+                    {signedLock && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] text-white">
                         <Lock className="h-3 w-3" /> Signed & locked
                       </span>
@@ -170,8 +176,10 @@ function ItemCard({
   onEditValue,
   onAddPhotos,
   onRemovePhoto,
+  onUploadPhotos,
   signatures,
   onRequestSign,
+  readOnly,
 }: Props & { item: ChecklistItem; segKey: string; locked: boolean }) {
   const result = items[item.id];
   const selected = selectedItemId === item.id;
@@ -200,7 +208,7 @@ function ItemCard({
     );
   }
   if (item.type === "Signature") {
-    return <SignatureCard item={item} segKey={segKey} signature={signatures[item.id]} onRequestSign={onRequestSign} />;
+    return <SignatureCard item={item} segKey={segKey} signature={signatures[item.id]} onRequestSign={onRequestSign} readOnly={readOnly} />;
   }
 
   const title = item.title;
@@ -249,6 +257,7 @@ function ItemCard({
             result={result}
             locked={locked}
             onAdd={(partId, urls) => onAddPhotos(item.id, partId, urls)}
+            onAddFiles={(partId, files) => onUploadPhotos(item.id, partId, files)}
             onRemove={(partId, url) => onRemovePhoto(item.id, partId, url)}
           />
         )}
@@ -364,12 +373,14 @@ function ImageSlots({
   result,
   locked,
   onAdd,
+  onAddFiles,
   onRemove,
 }: {
   item: ImageItem;
   result?: FilledItemResult;
   locked: boolean;
   onAdd: (partId: string, urls: string[]) => void;
+  onAddFiles: (partId: string, files: File[]) => void;
   onRemove: (partId: string, url: string) => void;
 }) {
   return (
@@ -381,6 +392,7 @@ function ImageSlots({
           urls={result?.imageParts?.[part.id] ?? []}
           locked={locked}
           onAdd={(urls) => onAdd(part.id, urls)}
+          onAddFiles={(files) => onAddFiles(part.id, files)}
           onRemove={(url) => onRemove(part.id, url)}
         />
       ))}
@@ -393,12 +405,14 @@ function ImageSlot({
   urls,
   locked,
   onAdd,
+  onAddFiles,
   onRemove,
 }: {
   part: ImagePart;
   urls: string[];
   locked: boolean;
   onAdd: (urls: string[]) => void;
+  onAddFiles: (files: File[]) => void;
   onRemove: (url: string) => void;
 }) {
   const [over, setOver] = useState(false);
@@ -409,7 +423,7 @@ function ImageSlot({
     const list = Array.from(files)
       .filter((f) => !f.name.startsWith("._"))
       .slice(0, part.maxAttachments - urls.length);
-    if (list.length) onAdd(list.map((f) => URL.createObjectURL(f)));
+    if (list.length) onAddFiles(list);
   };
 
   return (
@@ -490,11 +504,13 @@ function SignatureCard({
   segKey,
   signature,
   onRequestSign,
+  readOnly,
 }: {
   item: SignatureItem;
   segKey: string;
   signature?: SignatureRecord;
   onRequestSign: (item: SignatureItem, segKey: string) => void;
+  readOnly?: boolean;
 }) {
   const who = { User: "Consultant", Customer: "Customer", Other: "Other person" }[item.signingPersonType];
   return (
@@ -513,8 +529,11 @@ function SignatureCard({
       </div>
       {signature ? (
         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-          <Lock className="h-3 w-3" /> Signed {new Date(signature.signedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+          <Lock className="h-3 w-3" /> Signed by {signature.signerName} ·{" "}
+          {formatDateTime(signature.signedAt)}
         </span>
+      ) : readOnly ? (
+        <span className="text-xs text-slate-400">Not signed</span>
       ) : (
         <button
           type="button"

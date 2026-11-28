@@ -22,6 +22,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/server/session";
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
@@ -73,6 +74,9 @@ function buildSmsBody(missingItems: string[], visitId?: string): string {
 // ---------------------------------------------------------------------------
 
 export async function POST(req: NextRequest) {
+  const auth = await requireUser(); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   // 1. Parse & validate
   let body: unknown;
   try {
