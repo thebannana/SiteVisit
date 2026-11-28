@@ -83,14 +83,15 @@ export function ChecklistRenderer(props: Props) {
     const done = blockItems.filter((i) => ["filled", "verified"].includes(items[i.id].status)).length;
 
     return (
-      <section key={bi} className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <section key={bi} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <button
           type="button"
           onClick={() => toggle(bi)}
-          className="flex w-full items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-left text-[var(--text-primary)]"
+          className="flex w-full items-center justify-between px-4 py-2.5 text-left"
+          style={{ backgroundColor: block.backgroundColor, color: block.textColor }}
         >
-          <span className="text-sm font-semibold tracking-tight">{block.name}</span>
-          <span className="flex items-center gap-3 text-xs font-medium text-[var(--text-secondary)]">
+          <span className="text-sm font-bold tracking-wide">{block.name}</span>
+          <span className="flex items-center gap-3 text-xs font-medium opacity-90">
             {blockItems.length > 0 && (
               <span className="tabular-nums">
                 {done}/{blockItems.length} complete
@@ -101,7 +102,7 @@ export function ChecklistRenderer(props: Props) {
         </button>
 
         {!isCollapsed && (
-          <div className="divide-y divide-[var(--border-subtle)]">
+          <div className="divide-y divide-slate-100">
             {block.segments.map((segment, si) => {
               const key = segmentKey(bi, si);
               if (!visibility.segments.has(key)) {
@@ -122,18 +123,22 @@ export function ChecklistRenderer(props: Props) {
 
               return (
                 <div key={key}>
-                  <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-semibold text-[var(--text-secondary)]">
+                  <div
+                    className="flex items-center justify-between px-4 py-1.5 text-xs font-semibold"
+                    style={{
+                      backgroundColor: `color-mix(in srgb, ${segment.backgroundColor} 14%, white)`,
+                      color: `color-mix(in srgb, ${segment.backgroundColor} 70%, black)`,
+                      borderLeft: `4px solid ${segment.backgroundColor}`,
+                    }}
+                  >
                     <span>{segment.name}</span>
                     {signedLock && (
-                      <span
-                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium"
-                        style={{ backgroundColor: "var(--status-success-bg)", color: "var(--status-success-fg)" }}
-                      >
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] text-white">
                         <Lock className="h-3 w-3" /> Signed & locked
                       </span>
                     )}
                   </div>
-                  <div className={cn("space-y-2.5 p-3.5", locked && "opacity-90")}>
+                  <div className={cn("space-y-2 p-3", locked && "bg-slate-50/60")}>
                     {segItems.map((item) => (
                       <ItemCard key={item.id} item={item} segKey={key} locked={locked} {...props} />
                     ))}
@@ -217,36 +222,29 @@ function ItemCard({
       onClick={() => onSelect(item.id)}
       onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onSelect(item.id)}
       className={cn(
-        "focus-mono cursor-pointer rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-all hover:border-[var(--border-strong)]",
-        selected ? "border-[var(--text-primary)] ring-2 ring-[var(--focus-ring)]" : "border-[var(--border-subtle)]",
+        "cursor-pointer rounded-lg border bg-white p-3 transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400",
+        selected ? "border-sky-400 ring-2 ring-sky-100" : "border-slate-200",
+        result?.status === "conflict" && !selected && "border-amber-300 bg-amber-50/30",
+        result?.status === "missing" && !selected && "border-rose-200 bg-rose-50/20",
       )}
     >
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-[var(--text-primary)]">
+          <p className="text-sm font-medium text-slate-900">
             {title}
-            {required && <span className="ml-0.5 text-[var(--status-danger-fg)]">*</span>}
+            {required && <span className="ml-0.5 text-rose-500">*</span>}
           </p>
-          {description && (
-            <MiniMarkdown className="mt-0.5 whitespace-pre-line text-xs text-[var(--text-secondary)]" text={description} />
-          )}
+          {description && <MiniMarkdown className="mt-0.5 whitespace-pre-line text-xs text-slate-500" text={description} />}
         </div>
         {result ? (
           <StatusBadge status={result.status} confidence={result.confidence} className="shrink-0" />
         ) : (
-          <span className="shrink-0 rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
-            Pending
-          </span>
+          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Pending</span>
         )}
       </div>
 
       {result?.conflictNote && (
-        <p
-          className="mb-2 rounded-xl px-2.5 py-1.5 text-xs font-medium"
-          style={{ backgroundColor: "var(--status-warning-bg)", color: "var(--status-warning-fg)" }}
-        >
-          ⚠ {result.conflictNote}
-        </p>
+        <p className="mb-2 rounded-md bg-amber-100/70 px-2 py-1 text-xs text-amber-900">⚠ {result.conflictNote}</p>
       )}
 
       <fieldset disabled={locked} onClick={(e) => e.stopPropagation()} className="disabled:opacity-70">
@@ -296,10 +294,8 @@ function RadioInput({ item, result, onChange }: { item: RadioItem; result?: Fill
             key={p.id}
             onClick={() => onChange(active ? undefined : p.id)}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
-              active
-                ? "border-[var(--accent-bg)] bg-[var(--accent-bg)] text-[var(--accent-fg)]"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]",
+              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              active ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-sky-400",
             )}
             aria-pressed={active}
           >
@@ -518,33 +514,31 @@ function SignatureCard({
 }) {
   const who = { User: "Consultant", Customer: "Customer", Other: "Other person" }[item.signingPersonType];
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-violet-200 bg-violet-50/40 p-3">
       <div className="flex items-center gap-2.5">
-        <FileSignature className="h-5 w-5 text-[var(--text-primary)]" />
+        <FileSignature className="h-5 w-5 text-violet-600" />
         <div>
-          <p className="text-sm font-medium text-[var(--text-primary)]">
+          <p className="text-sm font-medium text-slate-900">
             {item.title}
-            {item.required && <span className="ml-0.5 text-[var(--status-danger-fg)]">*</span>}
+            {item.required && <span className="text-rose-500">*</span>}
           </p>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-xs text-slate-500">
             {who} signature{item.locksSegment ? " · locks this segment" : ""} · never auto-filled
           </p>
         </div>
       </div>
       {signature ? (
-        <span
-          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium"
-          style={{ backgroundColor: "var(--status-success-bg)", color: "var(--status-success-fg)" }}
-        >
-          <Lock className="h-3 w-3" /> Signed by {signature.signerName} · {formatDateTime(signature.signedAt)}
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+          <Lock className="h-3 w-3" /> Signed by {signature.signerName} ·{" "}
+          {formatDateTime(signature.signedAt)}
         </span>
       ) : readOnly ? (
-        <span className="text-xs text-[var(--text-tertiary)]">Not signed</span>
+        <span className="text-xs text-slate-400">Not signed</span>
       ) : (
         <button
           type="button"
           onClick={() => onRequestSign(item, segKey)}
-          className="focus-mono inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--accent-bg)] px-3.5 text-xs font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
+          className="inline-flex items-center gap-1.5 rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-violet-700"
         >
           <PenLine className="h-3.5 w-3.5" />
           {item.locksSegment ? "Sign & Lock" : "Sign"}
