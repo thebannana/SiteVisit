@@ -1,0 +1,31 @@
+{
+  "visitId": "visit-2",
+  "label": "Visit 2 · Fischer (oil + solar thermal → PV, battery, heat pump)",
+  "transcriptFile": "transcript-2.json",
+  "photos": [
+    "Gemini_Generated_Image_lvx4omlvx4omlvx4.jpeg",
+    "Gemini_Generated_Image_6rqpx36rqpx36rqp.jpeg",
+    "Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg",
+    "Gemini_Generated_Image_fyapcnfyapcnfyap.jpeg",
+    "Gemini_Generated_Image_ud0zlwud0zlwud0z.jpeg",
+    "Gemini_Generated_Image_n1y805n1y805n1y8.jpeg",
+    "Gemini_Generated_Image_63anpk63anpk63an.jpeg",
+    "Gemini_Generated_Image_sevd9xsevd9xsevd.jpeg",
+    "Gemini_Generated_Image_dick59dick59dick.jpeg",
+    "Gemini_Generated_Image_7fn4l17fn4l17fn4.jpeg",
+    "Gemini_Generated_Image_jqbxgmjqbxgmjqbx.jpeg",
+    "Gemini_Generated_Image_2lwd9u2lwd9u2lwd.jpeg",
+    "Gemini_Generated_Image_b30evsb30evsb30e.jpeg",
+    "Gemini_Generated_Image_3pcwxa3pcwxa3pcw.jpeg",
+    "Gemini_Generated_Image_ts3bdcts3bdcts3b.jpeg",
+    "Gemini_Generated_Image_o3qo1so3qo1so3qo.jpeg",
+    "Gemini_Generated_Image_5cq8xi5cq8xi5cq8.jpeg",
+    "Gemini_Generated_Image_lqvh9llqvh9llqvh.jpeg"
+  ],
+  "junkFiles": [
+    "__MACOSX/._Gemini_Generated_Image_7fn4l17fn4l17fn4.jpeg",
+    "._.DS_Store",
+    "__MACOSX/images/._Gemini_Generated_Image_n1y805n1y805n1y8.jpeg"
+  ],
+  "notes": "Traps: Speaker 4 is a reference customer video (must not produce claims); the service-connection-box photo (jqbxgm) has glare; one roof shot (fyapcn) is blurry/overexposed; the consultant says he photographed the 2.8.0 reading but no such photo is in the set (slot must stay empty); son's 800 W balcony kit is existing PV that must be registered; wallbox photo (lqvh9l) has no checklist slot."
+}

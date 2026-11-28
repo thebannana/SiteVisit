@@ -1,0 +1,33 @@
+{
+  "visitId": "visit-1",
+  "label": "Visit 1 · Becker (heat pump + PV)",
+  "transcriptFile": "transcript-1.json",
+  "photos": [
+    "Gemini_Generated_Image_2ev91n2ev91n2ev9.jpeg",
+    "Gemini_Generated_Image_89lk0k89lk0k89lk.jpeg",
+    "Gemini_Generated_Image_x5hsetx5hsetx5hs.jpeg",
+    "Gemini_Generated_Image_pg4729pg4729pg47.jpeg",
+    "Gemini_Generated_Image_63anpk63anpk63an.jpeg",
+    "Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg",
+    "Gemini_Generated_Image_dojgfxdojgfxdojg.jpeg",
+    "Gemini_Generated_Image_r6syotr6syotr6sy.jpeg",
+    "Gemini_Generated_Image_g9h527g9h527g9h5.jpeg",
+    "Gemini_Generated_Image_dp3avydp3avydp3a.jpeg",
+    "Gemini_Generated_Image_3pcwxa3pcwxa3pcw.jpeg",
+    "Gemini_Generated_Image_ts3bdcts3bdcts3b.jpeg",
+    "Gemini_Generated_Image_djus69djus69djus.jpeg",
+    "Gemini_Generated_Image_qodve7qodve7qodv.jpeg",
+    "Gemini_Generated_Image_lqvh9llqvh9llqvh.jpeg"
+  ],
+  "junkFiles": [
+    "__MACOSX/images/._Gemini_Generated_Image_r6syotr6syotr6sy.jpeg",
+    "images/._Gemini_Generated_Image_hsizg1hsizg1hsiz.jpeg"
+  ],
+  "voiceNotes": [
+    {
+      "timestamp": "00:08:40",
+      "quote": "Boiler room: ceiling only 2.02 metres, door at the bottom of the stairs 72 wide by 1.92 high. Low buffer tank needed."
+    }
+  ],
+  "notes": "Traps: 2 macOS junk files; first meter shot (dojgfx) has glare and was retaken (r6syot); wallbox photo (lqvh9l) is a distractor (customer declined a wallbox); garage flat roof (89lk0k) is excluded from PV. Homeowner guessed beaver tails and '1 active meter'; consultant corrected both (Frankfurt pan tiles, 2 meters)."
+}
