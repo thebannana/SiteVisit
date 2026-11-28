@@ -22,6 +22,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/server/session";
 import { z } from "zod";
 import { getAnalyticsKPIs, logRunResult } from "@/lib/integrations/clickhouse";
 
@@ -63,7 +64,7 @@ const RunResultSchema = z.object({
   stats: StatsSchema,
   flags: z.array(FlagSchema),
   // We don't fully validate items/checklistTemplate here — too deep
-  items: z.record(z.unknown()).optional(),
+  items: z.record(z.string(), z.unknown()).optional(),
   unassignedPhotos: z.array(z.unknown()).optional(),
 });
 
@@ -72,6 +73,9 @@ const RunResultSchema = z.object({
 // ---------------------------------------------------------------------------
 
 export async function GET() {
+  const auth = await requireUser({ admin: true }); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const kpis = await getAnalyticsKPIs();
     return NextResponse.json(kpis);
@@ -89,6 +93,9 @@ export async function GET() {
 // ---------------------------------------------------------------------------
 
 export async function POST(req: NextRequest) {
+  const auth = await requireUser(); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   let body: unknown;
   try {
     body = await req.json();

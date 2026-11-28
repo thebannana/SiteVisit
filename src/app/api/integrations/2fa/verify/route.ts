@@ -17,6 +17,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/server/session";
 import { z } from "zod";
 import fs from "fs";
 import path from "path";
@@ -60,6 +61,9 @@ function resolvePrivateKey(): string {
 // ---------------------------------------------------------------------------
 
 export async function POST(req: NextRequest) {
+  const auth = await requireUser(); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   // 1. Parse & validate
   let body: unknown;
   try {
@@ -102,7 +106,7 @@ export async function POST(req: NextRequest) {
       privateKey,
     });
 
-    await vonage.verify2.checkRequest(requestId, code);
+    await vonage.verify2.checkCode(requestId, code);
 
     // If checkRequest did not throw, the code is valid
     return NextResponse.json({ granted: true, signedAt: new Date().toISOString() });

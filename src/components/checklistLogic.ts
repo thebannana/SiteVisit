@@ -1,4 +1,4 @@
-import type { Checklist, ChecklistItem, ConditionalAction } from "@/types/checklist.types";
+import type { Checklist, ChecklistItem, ConditionalAction, SignatureItem } from "@/types/checklist.types";
 import type { FilledItemResult } from "@/types/copilot";
 
 export type ItemsState = Record<string, FilledItemResult>;
@@ -60,6 +60,39 @@ export function computeVisibility(checklist: Checklist, state: ItemsState): Visi
   });
 
   return { blocks: visibleBlocks, segments: visibleSegments, items: visibleItems };
+}
+
+/** Item types the copilot fills and the user can edit. */
+export const FILLABLE_TYPES = new Set(["Checkbox", "Radio", "Image", "Freetext"]);
+
+export function allItems(checklist: Checklist): ChecklistItem[] {
+  return checklist.blocks.flatMap((b) => b.segments.flatMap((s) => s.items));
+}
+
+/** Every Signature item with the key of the segment it lives in. */
+export function signatureItems(checklist: Checklist): { item: SignatureItem; segmentKey: string }[] {
+  const out: { item: SignatureItem; segmentKey: string }[] = [];
+  checklist.blocks.forEach((b, bi) =>
+    b.segments.forEach((s, si) =>
+      s.items.forEach((i) => {
+        if (i.type === "Signature") out.push({ item: i, segmentKey: segmentKey(bi, si) });
+      }),
+    ),
+  );
+  return out;
+}
+
+/** Segment key for each item id. */
+export function segmentOfItems(checklist: Checklist): Map<string, string> {
+  const m = new Map<string, string>();
+  checklist.blocks.forEach((b, bi) => b.segments.forEach((s, si) => s.items.forEach((i) => m.set(i.id, segmentKey(bi, si)))));
+  return m;
+}
+
+/** Segments locked by a signed Signature item with `locksSegment`. */
+export function lockedSegmentKeys(checklist: Checklist, signedItemIds: Iterable<string>): Set<string> {
+  const signed = new Set(signedItemIds);
+  return new Set(signatureItems(checklist).filter((s) => s.item.locksSegment && signed.has(s.item.id)).map((s) => s.segmentKey));
 }
 
 export function formatTime(seconds: number): string {

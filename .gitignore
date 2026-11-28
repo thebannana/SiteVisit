@@ -45,3 +45,7 @@ __MACOSX/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# app database, uploaded photos and local telemetry (never commit)
+/data/
+/.clickhouse_fallback/

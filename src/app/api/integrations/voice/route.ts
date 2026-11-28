@@ -13,6 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/server/session";
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
@@ -32,6 +33,9 @@ function isDemoMode(): boolean {
 // ---------------------------------------------------------------------------
 
 export async function GET() {
+  const auth = await requireUser(); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   if (isDemoMode()) {
     return NextResponse.json({
       wsUrl: "wss://demo.gradium.example/ws",
@@ -95,6 +99,9 @@ const TranscriptSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const auth = await requireUser(); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   let body: unknown;
   try {
     body = await req.json();

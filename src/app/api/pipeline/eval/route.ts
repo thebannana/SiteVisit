@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireUser } from "@/lib/server/session";
 import { z } from "zod";
 import { runDeterministicChecks } from "@/eval/deterministicChecks";
 import { scoreVisit, toAnalyticsShapes, type VisitScore } from "@/eval/scorer";
@@ -27,6 +28,9 @@ const querySchema = z.object({
  * re-runs Gemini Vision on every photo. Disabled in production unless ENABLE_EVAL_ROUTE=true.
  */
 export async function GET(req: Request) {
+  const auth = await requireUser({ admin: true }); // signed-in users only
+  if (auth instanceof NextResponse) return auth;
+
   if (process.env.NODE_ENV === "production" && process.env.ENABLE_EVAL_ROUTE !== "true") {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
