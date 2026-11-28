@@ -1,44 +1,67 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BarChart3, FolderOpen, PlusCircle, Users } from "lucide-react";
+import { ArrowRight, BarChart3, FolderOpen, PlusCircle, Users } from "lucide-react";
 import { currentUser } from "@/lib/server/session";
 import { listReports } from "@/lib/server/reports";
+import { getI18n } from "@/i18n/server";
 
 export default async function HomePage() {
   const user = await currentUser();
   if (!user) redirect("/login");
+  const { t } = await getI18n();
   const reports = listReports(user);
   const drafts = reports.filter((r) => r.status === "draft").length;
   const closed = reports.length - drafts;
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-      <h1 className="text-2xl font-bold text-slate-900">Hello, {user.firstName}</h1>
-      <p className="mt-1 text-sm text-slate-500">What would you like to do?</p>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{t("home.hello", { name: user.firstName })}</h1>
+      <p className="mt-1 text-sm text-fg-2">{t("home.prompt")}</p>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
-        <BigCard
-          href="/reports/new"
-          Icon={PlusCircle}
-          title="New site visit"
-          text="Add a transcript or recording, photos and a checklist. The copilot fills in the checklist for you to review and sign."
-          accent="from-sky-600 to-emerald-600"
+      {/* Hero: New site visit */}
+      <Link
+        href="/reports/new"
+        className="group relative mt-6 block overflow-hidden rounded-3xl bg-[#09090b] p-6 text-white transition active:scale-[0.995] sm:mt-8 sm:p-10 dark:border dark:border-line dark:bg-surface"
+      >
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.18] [background-image:linear-gradient(#ffffff_1px,transparent_1px),linear-gradient(90deg,#ffffff_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_top_right,black_10%,transparent_65%)]"
         />
-        <BigCard
-          href="/reports"
-          Icon={FolderOpen}
-          title="My reports"
-          text={`${drafts} draft${drafts === 1 ? "" : "s"} to finish · ${closed} closed report${closed === 1 ? "" : "s"}`}
-          accent="from-slate-700 to-slate-900"
-        />
-      </div>
+        <div className="relative max-w-xl">
+          <p className="text-[11px] font-semibold tracking-wider text-white/50 uppercase">{t("home.hero.eyebrow")}</p>
+          <p className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{t("home.hero.title")}</p>
+          <p className="mt-2 text-sm text-white/70">{t("home.hero.text")}</p>
+          <span className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-[#09090b] transition group-hover:bg-white/90">
+            <PlusCircle className="h-4 w-4" strokeWidth={1.8} /> {t("home.hero.cta")}
+          </span>
+        </div>
+      </Link>
+
+      {/* My reports */}
+      <Link href="/reports" className="card group mt-4 flex items-center gap-4 p-5 transition hover:border-line-strong sm:p-6">
+        <span className="icon-tile">
+          <FolderOpen className="h-5 w-5" strokeWidth={1.6} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-semibold tracking-tight">{t("home.reports.title")}</p>
+          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-fg-2">
+            <span>
+              <span className="text-lg font-semibold tabular-nums text-fg">{drafts}</span> {drafts === 1 ? t("home.drafts.one") : t("home.drafts.other")}
+            </span>
+            <span>
+              <span className="text-lg font-semibold tabular-nums text-fg">{closed}</span> {closed === 1 ? t("home.closed.one") : t("home.closed.other")}
+            </span>
+          </div>
+        </div>
+        <ArrowRight className="h-5 w-5 shrink-0 text-fg-3 transition group-hover:translate-x-0.5 group-hover:text-fg" strokeWidth={1.6} />
+      </Link>
 
       {user.role === "admin" && (
         <>
-          <h2 className="mt-10 text-xs font-semibold uppercase tracking-wider text-slate-500">Admin</h2>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <SmallCard href="/admin/users" Icon={Users} title="Users" text="Create accounts and send temporary passwords." />
-            <SmallCard href="/admin/analytics" Icon={BarChart3} title="Analytics" text="Reports, pipeline quality and timing." />
+          <h2 className="eyebrow mt-10">{t("home.admin")}</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <SmallCard href="/admin/users" Icon={Users} title={t("nav.users")} text={t("home.users.text")} />
+            <SmallCard href="/admin/analytics" Icon={BarChart3} title={t("nav.analytics")} text={t("home.analytics.text")} />
           </div>
         </>
       )}
@@ -46,33 +69,17 @@ export default async function HomePage() {
   );
 }
 
-function BigCard({ href, Icon, title, text, accent }: { href: string; Icon: typeof PlusCircle; title: string; text: string; accent: string }) {
-  return (
-    <Link
-      href={href}
-      className="group flex min-h-52 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-    >
-      <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${accent} text-white shadow`}>
-        <Icon className="h-7 w-7" />
-      </div>
-      <div>
-        <p className="text-xl font-bold text-slate-900 group-hover:text-sky-700">{title}</p>
-        <p className="mt-1 text-sm text-slate-500">{text}</p>
-      </div>
-    </Link>
-  );
-}
-
 function SmallCard({ href, Icon, title, text }: { href: string; Icon: typeof PlusCircle; title: string; text: string }) {
   return (
-    <Link href={href} className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-violet-300">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
-        <Icon className="h-5 w-5" />
+    <Link href={href} className="card group flex items-center gap-4 p-4 transition hover:border-line-strong">
+      <span className="icon-tile">
+        <Icon className="h-5 w-5" strokeWidth={1.6} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-xs text-fg-2">{text}</p>
       </div>
-      <div>
-        <p className="text-sm font-semibold text-slate-900">{title}</p>
-        <p className="text-xs text-slate-500">{text}</p>
-      </div>
+      <ArrowRight className="h-4 w-4 shrink-0 text-fg-3 transition group-hover:translate-x-0.5 group-hover:text-fg" strokeWidth={1.6} />
     </Link>
   );
 }

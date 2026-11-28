@@ -6,18 +6,20 @@ import { AlertCircle, Check, ChevronLeft, ChevronRight, FileJson, Images, ListCh
 import VoiceCopilotWidget from "./VoiceCopilotWidget";
 import { PipelineProgress } from "./PipelineProgress";
 import { callApi, postJson } from "./api";
+import { useI18n } from "./i18n";
 import { cn } from "@/lib/utils";
+import type { MessageKey } from "@/i18n/dictionary";
 import type { ChecklistOption, Transcript, VoiceNote } from "@/lib/reportTypes";
 import { formatDate } from "@/lib/format";
 
 type Photo = { file: File; url: string; name: string };
 
-const STEPS = [
-  { label: "Conversation", Icon: MessageSquareText },
-  { label: "Photos", Icon: Images },
-  { label: "Checklist", Icon: ListChecks },
-  { label: "Generate", Icon: Sparkles },
-] as const;
+const STEPS: { label: MessageKey; Icon: typeof Images }[] = [
+  { label: "steps.conversation", Icon: MessageSquareText },
+  { label: "steps.photos", Icon: Images },
+  { label: "steps.checklist", Icon: ListChecks },
+  { label: "steps.generate", Icon: Sparkles },
+];
 
 const isJunk = (f: File) => {
   const p = (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
@@ -27,12 +29,14 @@ const isImage = (f: File) => /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
 
 export function NewVisitStepper() {
   const router = useRouter();
+  const { t, formatDate: formatDateUi } = useI18n();
   const [step, setStep] = useState(0);
   const [transcript, setTranscript] = useState<{ name: string; data: Transcript } | null>(null);
   const [voiceNotes, setVoiceNotes] = useState<VoiceNote[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [checklists, setChecklists] = useState<ChecklistOption[] | null>(null);
   const [checklistId, setChecklistId] = useState("default");
+  // The default report name is data sent to the server, so it is not translated.
   const [title, setTitle] = useState(() => `Site visit ${formatDate(Date.now())}`);
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<"idle" | "uploading" | "generating" | "done" | "failed">("idle");
@@ -44,10 +48,11 @@ export function NewVisitStepper() {
   const loadChecklists = async () => {
     const r = await callApi<{ checklists: ChecklistOption[] }>("/api/checklists");
     if (r.kind === "ok") setChecklists(r.data.checklists);
-    else setError("Could not load the saved checklists.");
+    else setError(t("new.err.loadChecklists"));
   };
   useEffect(() => {
     loadChecklists();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ------------------------------------------------------------------ inputs
@@ -57,11 +62,11 @@ export function NewVisitStepper() {
     try {
       const data = JSON.parse(await file.text());
       if (!data || !Array.isArray(data.segments) || !data.segments.every((s: unknown) => s && typeof s === "object" && "text" in s && "speaker" in s)) {
-        return setError(`${file.name}: a transcript needs "segments" with speaker, text and timeSeconds.`);
+        return setError(t("new.err.transcriptShape", { name: file.name }));
       }
       setTranscript({ name: file.name, data });
     } catch {
-      setError(`${file.name} is not valid JSON.`);
+      setError(t("new.err.invalidJson", { name: file.name }));
     }
   };
 
@@ -69,9 +74,9 @@ export function NewVisitStepper() {
     setError(null);
     const list = Array.from(files).filter((f) => !isJunk(f));
     const bad = list.filter((f) => !isImage(f));
-    if (bad.length) setError(`Skipped ${bad.length} file(s) that are not JPG, PNG, WEBP or HEIC.`);
+    if (bad.length) setError(t("new.err.skippedType", { n: bad.length }));
     const big = list.filter((f) => isImage(f) && f.size > 15 * 1024 * 1024);
-    if (big.length) setError(`Skipped ${big.length} photo(s) larger than 15 MB.`);
+    if (big.length) setError(t("new.err.skippedSize", { n: big.length }));
     const ok = list.filter((f) => isImage(f) && f.size <= 15 * 1024 * 1024);
     setPhotos((prev) => [...prev, ...ok.map((file) => ({ file, name: file.name, url: URL.createObjectURL(file) }))].slice(0, 80));
   };
@@ -87,11 +92,11 @@ export function NewVisitStepper() {
     try {
       data = JSON.parse(await file.text());
     } catch {
-      return setError(`${file.name} is not valid JSON.`);
+      return setError(t("new.err.invalidJson", { name: file.name }));
     }
     const name = (data && typeof data === "object" && "name" in data && typeof data.name === "string" && data.name) || file.name.replace(/\.json$/i, "");
     const r = await postJson<{ id: string }>("/api/checklists", { name, checklist: data });
-    if (r.kind !== "ok") return setError(r.kind === "error" ? r.message : "Could not save the checklist.");
+    if (r.kind !== "ok") return setError(r.kind === "error" ? r.message : t("new.err.saveChecklist"));
     await loadChecklists();
     setChecklistId(r.data.id);
   };
@@ -101,8 +106,8 @@ export function NewVisitStepper() {
   const hasInput = !!transcript || voiceNotes.length > 0 || photos.length > 0;
 
   const generate = async () => {
-    if (!hasInput) return setError("Add a transcript, a recording or at least one photo first.");
-    if (!title.trim()) return setError("Give the report a name.");
+    if (!hasInput) return setError(t("new.err.noInput"));
+    if (!title.trim()) return setError(t("new.err.noTitle"));
     setError(null);
     setPhase("uploading");
     const form = new FormData();
@@ -115,7 +120,7 @@ export function NewVisitStepper() {
     const created = await callApi<{ id: string }>("/api/reports", { method: "POST", body: form });
     if (created.kind !== "ok") {
       setPhase("idle");
-      return setError(created.kind === "error" ? created.message : "The server is not reachable.");
+      return setError(created.kind === "error" ? created.message : t("common.serverUnreachable"));
     }
     setPhase("generating");
     const run = await callApi<{ ok: true }>(`/api/reports/${created.data.id}/generate`, { method: "POST" });
@@ -129,60 +134,89 @@ export function NewVisitStepper() {
   // ------------------------------------------------------------------ render
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-8">
-      <h1 className="text-xl font-bold text-slate-900">New site visit</h1>
-      <p className="mt-1 text-sm text-slate-500">Add what you collected on site. The copilot fills in the checklist, then you review and sign it.</p>
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 pb-28 sm:px-6 sm:py-8 sm:pb-8">
+      <h1 className="text-2xl font-semibold tracking-tight">{t("new.title")}</h1>
+      <p className="mt-1 text-sm text-fg-2">{t("new.intro")}</p>
 
-      <ol className="mt-6 grid grid-cols-4 gap-2">
-        {STEPS.map(({ label, Icon }, i) => (
-          <li key={label}>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => setStep(i)}
-              className={cn(
-                "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold",
-                i === step ? "border-sky-500 bg-sky-50 text-sky-800" : i < step ? "border-emerald-200 bg-white text-emerald-700" : "border-slate-200 bg-white text-slate-500",
-              )}
-            >
-              <span className={cn("flex h-5 w-5 items-center justify-center rounded-full text-[10px]", i < step ? "bg-emerald-500 text-white" : i === step ? "bg-sky-600 text-white" : "bg-slate-100")}>
-                {i < step ? <Check className="h-3 w-3" /> : i + 1}
-              </span>
-              <Icon className="hidden h-3.5 w-3.5 sm:block" />
-              <span className="truncate">{label}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      {/* Stepper */}
+      <div className="mt-6">
+        <div className="mb-2 flex items-center justify-between text-xs text-fg-2 sm:hidden">
+          <span className="font-medium">{t("new.stepOf", { n: step + 1, total: STEPS.length })}</span>
+          <span>{t(STEPS[step].label)}</span>
+        </div>
+        <div className="mb-3 h-1 overflow-hidden rounded-full bg-track sm:hidden">
+          <div className="h-full rounded-full bg-bar transition-all duration-200" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        </div>
+        <ol className="grid grid-cols-4 gap-1 rounded-2xl bg-segment p-1">
+          {STEPS.map(({ label, Icon }, i) => (
+            <li key={label} className="min-w-0">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setStep(i)}
+                aria-current={i === step ? "step" : undefined}
+                className={cn(
+                  "flex h-10 w-full items-center justify-center gap-2 rounded-xl px-2 text-xs font-medium transition duration-150 disabled:cursor-not-allowed sm:justify-start sm:px-3",
+                  i === step ? "bg-surface text-fg shadow-card" : "text-fg-2 hover:text-fg",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold",
+                    i < step ? "bg-btn text-btn-fg" : i === step ? "border border-fg text-fg" : "border border-line-strong text-fg-3",
+                  )}
+                >
+                  {i < step ? <Check className="h-3 w-3" strokeWidth={2.5} /> : i + 1}
+                </span>
+                <Icon className="hidden h-3.5 w-3.5 shrink-0 lg:block" strokeWidth={1.6} />
+                <span className="hidden truncate sm:inline">{t(label)}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
 
-      <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="card mt-4 p-5 sm:p-6">
         {step === 0 && (
-          <div className="space-y-5">
+          <div className="space-y-6">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Import a transcript</h2>
-              <p className="text-xs text-slate-500">A JSON file with the recorded conversation (segments with speaker, text and time).</p>
+              <h2 className="text-base font-semibold tracking-tight">{t("new.transcript.title")}</h2>
+              <p className="mt-0.5 text-sm text-fg-2">{t("new.transcript.text")}</p>
               {transcript ? (
-                <FileRow icon={<FileJson className="h-4 w-4" />} label={`${transcript.name} · ${transcript.data.segments.length} segments`} onClear={() => setTranscript(null)} />
+                <FileRow
+                  icon={<FileJson className="h-4 w-4" strokeWidth={1.6} />}
+                  label={t("new.transcript.loaded", { name: transcript.name, n: transcript.data.segments.length })}
+                  removeLabel={t("common.remove")}
+                  onClear={() => setTranscript(null)}
+                />
               ) : (
-                <DropZone accept=".json,application/json" text="Drop transcript.json or click to choose" onFiles={(f) => f[0] && readTranscript(f[0])} />
+                <DropZone accept=".json,application/json" text={t("new.transcript.drop")} onFiles={(f) => f[0] && readTranscript(f[0])} />
               )}
             </div>
-            <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <span className="h-px flex-1 bg-slate-200" /> and / or <span className="h-px flex-1 bg-slate-200" />
+            <div className="flex items-center gap-3 text-[11px] font-semibold tracking-wider text-fg-3 uppercase">
+              <span className="h-px flex-1 bg-line" /> {t("new.andOr")} <span className="h-px flex-1 bg-line" />
             </div>
             <div>
-              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                <Mic className="h-4 w-4" /> Record with the voice copilot
+              <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight">
+                <Mic className="h-4 w-4" strokeWidth={1.6} /> {t("new.voice.title")}
               </h2>
-              <p className="mb-2 text-xs text-slate-500">Speak notes about the visit; each recording is added as a voice note.</p>
-              <VoiceCopilotWidget onVoiceNote={(n) => setVoiceNotes((prev) => [...prev, { timestamp: n.timestamp, quote: n.quote }])} />
+              <p className="mt-0.5 mb-3 text-sm text-fg-2">{t("new.voice.text")}</p>
+              {/* The voice widget is rendered as-is; it keeps its own light styling, so it sits on a light card in both themes. */}
+              <div className="rounded-2xl border border-line bg-white p-4 text-slate-900 [color-scheme:light]">
+                <VoiceCopilotWidget onVoiceNote={(n) => setVoiceNotes((prev) => [...prev, { timestamp: n.timestamp, quote: n.quote }])} />
+              </div>
               {voiceNotes.length > 0 && (
-                <ul className="mt-3 space-y-1">
+                <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line">
                   {voiceNotes.map((n, i) => (
-                    <li key={i} className="flex items-start gap-2 rounded-md bg-violet-50 px-2.5 py-1.5 text-xs text-violet-900">
-                      <span className="flex-1">“{n.quote}”</span>
-                      <button type="button" aria-label="Remove note" onClick={() => setVoiceNotes((prev) => prev.filter((_, j) => j !== i))} className="text-violet-400 hover:text-violet-700">
-                        <X className="h-3.5 w-3.5" />
+                    <li key={i} className="flex items-start gap-2 bg-surface px-3 py-2.5 text-sm text-fg">
+                      <span className="min-w-0 flex-1 break-words">“{n.quote}”</span>
+                      <button
+                        type="button"
+                        aria-label={t("new.removeNote")}
+                        onClick={() => setVoiceNotes((prev) => prev.filter((_, j) => j !== i))}
+                        className="rounded-lg p-1 text-fg-3 transition hover:bg-subtle hover:text-fg"
+                      >
+                        <X className="h-4 w-4" strokeWidth={1.8} />
                       </button>
                     </li>
                   ))}
@@ -194,24 +228,24 @@ export function NewVisitStepper() {
 
         {step === 1 && (
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Add photos from the visit</h2>
-            <p className="text-xs text-slate-500">JPG, PNG, WEBP or HEIC, up to 15 MB each and 80 in total. macOS “._” files are ignored.</p>
-            <DropZone accept="image/*,.heic,.heif" multiple text="Drop photos or click to choose" onFiles={addPhotos} />
+            <h2 className="text-base font-semibold tracking-tight">{t("new.photos.title")}</h2>
+            <p className="mt-0.5 text-sm text-fg-2">{t("new.photos.text")}</p>
+            <DropZone accept="image/*,.heic,.heif" multiple text={t("new.photos.drop")} onFiles={addPhotos} />
             {photos.length > 0 && (
               <>
-                <p className="mt-3 text-xs font-medium text-slate-600">{photos.length} photo(s)</p>
-                <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
+                <p className="mt-4 text-xs font-medium text-fg-2">{t("new.photos.count", { n: photos.length })}</p>
+                <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
                   {photos.map((p) => (
-                    <div key={p.url} className="group relative aspect-square overflow-hidden rounded-lg bg-slate-100">
+                    <div key={p.url} className="group relative aspect-square overflow-hidden rounded-xl bg-subtle">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={p.url} alt={p.name} className="h-full w-full object-cover" />
                       <button
                         type="button"
-                        aria-label={`Remove ${p.name}`}
+                        aria-label={t("new.photos.remove", { name: p.name })}
                         onClick={() => removePhoto(p.url)}
-                        className="absolute right-1 top-1 rounded-full bg-black/60 p-0.5 text-white opacity-0 group-hover:opacity-100"
+                        className="absolute top-1.5 right-1.5 rounded-full bg-black/60 p-1 text-white backdrop-blur transition sm:opacity-0 sm:group-hover:opacity-100"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3 w-3" strokeWidth={2} />
                       </button>
                     </div>
                   ))}
@@ -223,101 +257,86 @@ export function NewVisitStepper() {
 
         {step === 2 && (
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Which checklist should be filled?</h2>
-            <p className="text-xs text-slate-500">Use the standard checklist, one imported before, or import a new one (it’s saved for next time).</p>
+            <h2 className="text-base font-semibold tracking-tight">{t("new.checklist.title")}</h2>
+            <p className="mt-0.5 text-sm text-fg-2">{t("new.checklist.text")}</p>
             {!checklists ? (
-              <p className="mt-4 flex items-center gap-2 text-xs text-slate-500">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading checklists…
+              <p className="mt-4 flex items-center gap-2 text-sm text-fg-2">
+                <Loader2 className="h-4 w-4 animate-spin" /> {t("new.checklist.loading")}
               </p>
             ) : (
-              <ul className="mt-3 space-y-1.5">
+              <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line">
                 {checklists.map((c) => (
                   <li key={c.id}>
-                    <label
-                      className={cn(
-                        "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5",
-                        checklistId === c.id ? "border-sky-500 bg-sky-50" : "border-slate-200 hover:border-slate-300",
-                      )}
-                    >
-                      <input type="radio" name="checklist" checked={checklistId === c.id} onChange={() => setChecklistId(c.id)} className="accent-sky-600" />
-                      <span className="flex-1">
-                        <span className="block text-sm font-medium text-slate-900">{c.name}</span>
-                        <span className="text-[11px] text-slate-500">
-                          {c.builtIn ? "Standard" : `Imported ${formatDate(c.createdAt ?? 0)}`} · {c.blocks} blocks
+                    <label className={cn("flex cursor-pointer items-center gap-3 px-4 py-3 transition", checklistId === c.id ? "bg-subtle" : "bg-surface hover:bg-subtle")}>
+                      <input type="radio" name="checklist" checked={checklistId === c.id} onChange={() => setChecklistId(c.id)} className="h-4 w-4 accent-current text-fg" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">{c.name}</span>
+                        <span className="text-xs text-fg-2">
+                          {c.builtIn ? t("new.checklist.standard") : t("new.checklist.imported", { date: formatDateUi(c.createdAt ?? 0) })} · {t("new.checklist.blocks", { n: c.blocks })}
                         </span>
                       </span>
+                      {checklistId === c.id && <Check className="h-4 w-4 shrink-0 text-fg" strokeWidth={2} />}
                     </label>
                   </li>
                 ))}
               </ul>
             )}
-            <DropZone accept=".json,application/json" text="Import a new checklist (.json)" onFiles={(f) => f[0] && importChecklist(f[0])} />
+            <DropZone accept=".json,application/json" text={t("new.checklist.import")} onFiles={(f) => f[0] && importChecklist(f[0])} />
           </div>
         )}
 
         {step === 3 && (
-          <div className="space-y-4">
-            <label className="block text-xs font-medium text-slate-700">
-              Report name
+          <div className="space-y-5">
+            <label className="block text-sm font-medium">
+              {t("new.reportName")}
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={200}
                 disabled={busy}
-                placeholder="e.g. Becker, Hauptstraße 12"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-500"
+                placeholder={t("new.reportName.placeholder")}
+                className="field mt-1.5 h-11 sm:h-10"
               />
             </label>
-            <ul className="space-y-1 text-xs text-slate-600">
-              <Summary ok={!!transcript} text={transcript ? `Transcript: ${transcript.name}` : "No transcript"} />
-              <Summary ok={voiceNotes.length > 0} text={`${voiceNotes.length} voice note(s)`} />
-              <Summary ok={photos.length > 0} text={`${photos.length} photo(s)`} />
-              <Summary ok text={`Checklist: ${checklists?.find((c) => c.id === checklistId)?.name ?? "…"}`} />
+            <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line text-sm">
+              <Summary ok={!!transcript} text={transcript ? t("new.summary.transcript", { name: transcript.name }) : t("new.summary.noTranscript")} />
+              <Summary ok={voiceNotes.length > 0} text={t("new.summary.voiceNotes", { n: voiceNotes.length })} />
+              <Summary ok={photos.length > 0} text={t("new.summary.photos", { n: photos.length })} />
+              <Summary ok text={t("new.summary.checklist", { name: checklists?.find((c) => c.id === checklistId)?.name ?? "…" })} />
             </ul>
             {busy ? (
-              <div className="rounded-xl bg-slate-50 p-4">
-                <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <div className="rounded-2xl bg-subtle p-4">
+                <p className="mb-4 flex items-center gap-2 text-sm font-medium">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  {phase === "uploading" ? "Uploading…" : phase === "generating" ? "The copilot is filling in the checklist. This can take a minute or two." : "Opening the report…"}
+                  {phase === "uploading" ? t("new.uploading") : phase === "generating" ? t("new.generating") : t("new.opening")}
                 </p>
                 <PipelineProgress running={phase === "generating"} finished={phase === "done"} failed={phase === "failed"} />
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={generate}
-                disabled={!hasInput}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-600 to-emerald-600 py-3 text-sm font-semibold text-white shadow hover:brightness-110 disabled:opacity-50"
-              >
-                <Sparkles className="h-4 w-4" /> Generate checklist
+              <button type="button" onClick={generate} disabled={!hasInput} className="btn-primary h-12 w-full text-base sm:h-11 sm:text-sm">
+                <Sparkles className="h-4 w-4" strokeWidth={1.8} /> {t("new.generate")}
               </button>
             )}
           </div>
         )}
 
-        {error && (
-          <p className="mt-4 flex items-center gap-1.5 text-xs text-rose-600">
-            <AlertCircle className="h-4 w-4" /> {error}
-          </p>
-        )}
+        <div aria-live="polite">
+          {error && (
+            <p className="mt-4 flex items-start gap-2 rounded-xl bg-bad-bg px-3.5 py-2.5 text-sm text-bad">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.8} /> {error}
+            </p>
+          )}
+        </div>
       </section>
 
-      <div className="mt-4 flex justify-between">
-        <button
-          type="button"
-          onClick={() => setStep((s) => Math.max(0, s - 1))}
-          disabled={step === 0 || busy}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-        >
-          <ChevronLeft className="h-4 w-4" /> Back
+      {/* Back / Next: sticky translucent bar on mobile, inline on sm+ */}
+      <div className="fixed inset-x-0 bottom-0 z-20 flex justify-between gap-3 border-t border-line bg-glass px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:static sm:mt-4 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || busy} className="btn-secondary h-11 sm:h-10">
+          <ChevronLeft className="h-4 w-4" strokeWidth={1.8} /> {t("common.back")}
         </button>
         {step < STEPS.length - 1 && (
-          <button
-            type="button"
-            onClick={() => setStep((s) => s + 1)}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-          >
-            Next <ChevronRight className="h-4 w-4" />
+          <button type="button" onClick={() => setStep((s) => s + 1)} className="btn-primary h-11 sm:h-10">
+            {t("common.next")} <ChevronRight className="h-4 w-4" strokeWidth={1.8} />
           </button>
         )}
       </div>
@@ -341,10 +360,15 @@ function DropZone({ accept, multiple, text, onFiles }: { accept: string; multipl
         onFiles(Array.from(e.dataTransfer.files));
       }}
       onClick={() => ref.current?.click()}
-      className={cn("mt-3 cursor-pointer rounded-xl border-2 border-dashed px-4 py-6 text-center", over ? "border-sky-500 bg-sky-50" : "border-slate-300 hover:border-sky-400")}
+      className={cn(
+        "mt-3 cursor-pointer rounded-2xl border-2 border-dashed px-4 py-8 text-center transition duration-150",
+        over ? "border-fg bg-subtle" : "border-line-strong hover:border-fg-3 hover:bg-subtle",
+      )}
     >
-      <Upload className="mx-auto mb-1 h-5 w-5 text-slate-400" />
-      <p className="text-xs font-medium text-slate-700">{text}</p>
+      <span className="icon-tile mx-auto mb-2">
+        <Upload className="h-5 w-5" strokeWidth={1.6} />
+      </span>
+      <p className="text-sm font-medium">{text}</p>
       <input
         ref={ref}
         type="file"
@@ -360,13 +384,16 @@ function DropZone({ accept, multiple, text, onFiles }: { accept: string; multipl
   );
 }
 
-function FileRow({ icon, label, onClear }: { icon: React.ReactNode; label: string; onClear: () => void }) {
+function FileRow({ icon, label, removeLabel, onClear }: { icon: React.ReactNode; label: string; removeLabel: string; onClear: () => void }) {
   return (
-    <div className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900 ring-1 ring-emerald-200">
-      {icon}
-      <span className="flex-1 truncate">{label}</span>
-      <button type="button" aria-label="Remove" onClick={onClear} className="text-emerald-500 hover:text-emerald-800">
-        <X className="h-4 w-4" />
+    <div className="mt-3 flex items-center gap-3 rounded-xl border border-line bg-subtle px-3 py-2.5 text-sm">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface">{icon}</span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2 py-0.5 text-[11px] font-medium text-ok">
+        <Check className="h-3 w-3" strokeWidth={2.5} />
+      </span>
+      <button type="button" aria-label={removeLabel} onClick={onClear} className="rounded-lg p-1 text-fg-3 transition hover:bg-surface hover:text-fg">
+        <X className="h-4 w-4" strokeWidth={1.8} />
       </button>
     </div>
   );
@@ -374,8 +401,9 @@ function FileRow({ icon, label, onClear }: { icon: React.ReactNode; label: strin
 
 function Summary({ ok, text }: { ok: boolean; text: string }) {
   return (
-    <li className={cn("flex items-center gap-2", !ok && "text-slate-400")}>
-      {ok ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <X className="h-3.5 w-3.5" />} {text}
+    <li className={cn("flex items-center gap-2.5 bg-surface px-4 py-2.5", !ok && "text-fg-3")}>
+      {ok ? <Check className="h-4 w-4 shrink-0 text-ok" strokeWidth={2} /> : <X className="h-4 w-4 shrink-0" strokeWidth={1.8} />}
+      <span className="min-w-0 truncate">{text}</span>
     </li>
   );
 }

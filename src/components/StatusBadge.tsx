@@ -1,36 +1,40 @@
+"use client";
+
 import { AlertTriangle, CheckCircle2, CircleDashed, ShieldCheck } from "lucide-react";
 import type { ItemStatus } from "@/types/copilot";
+import type { MessageKey } from "@/i18n/dictionary";
 import { cn } from "@/lib/utils";
+import { useI18n } from "./i18n";
 
-const STYLES: Record<ItemStatus, { label: string; cls: string; Icon: typeof CheckCircle2 }> = {
-  filled: { label: "Filled", cls: "bg-sky-50 text-sky-700 ring-sky-200", Icon: CheckCircle2 },
-  verified: { label: "Verified", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200", Icon: ShieldCheck },
-  conflict: { label: "Conflict", cls: "bg-amber-50 text-amber-800 ring-amber-300", Icon: AlertTriangle },
-  missing: { label: "Missing", cls: "bg-rose-50 text-rose-700 ring-rose-200", Icon: CircleDashed },
+// Status is never conveyed by color alone: every pill has an icon and a label.
+const STYLES: Record<ItemStatus, { label: MessageKey; cls: string; Icon: typeof CheckCircle2 }> = {
+  filled: { label: "status.filled", cls: "bg-tag-bg text-tag", Icon: CheckCircle2 },
+  verified: { label: "status.verified", cls: "bg-ok-bg text-ok", Icon: ShieldCheck },
+  conflict: { label: "status.conflict", cls: "bg-warn-bg text-warn", Icon: AlertTriangle },
+  missing: { label: "status.missing", cls: "bg-bad-bg text-bad", Icon: CircleDashed },
 };
 
 export function StatusBadge({ status, confidence, className }: { status: ItemStatus; confidence?: number; className?: string }) {
+  const { t } = useI18n();
   const { label, cls, Icon } = STYLES[status];
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset", cls, className)}>
-      <Icon className="h-3 w-3" aria-hidden />
-      {label}
-      {confidence !== undefined && status !== "missing" && (
-        <span className="font-medium opacity-75">· {Math.round(confidence * 100)}%</span>
-      )}
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap", cls, className)}>
+      <Icon className="h-3 w-3" strokeWidth={2} aria-hidden />
+      {t(label)}
+      {confidence !== undefined && status !== "missing" && <span className="tabular-nums opacity-70">· {Math.round(confidence * 100)}%</span>}
     </span>
   );
 }
 
 export function ConfidenceBar({ value }: { value: number }) {
+  const { t } = useI18n();
   const pct = Math.round(value * 100);
-  const color = pct >= 85 ? "bg-emerald-500" : pct >= 65 ? "bg-sky-500" : pct >= 40 ? "bg-amber-500" : "bg-rose-500";
   return (
-    <div className="flex items-center gap-2" title={`Confidence ${pct}%`}>
-      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
-        <div className={cn("h-full rounded-full", color)} style={{ width: `${pct}%` }} />
+    <div className="flex items-center gap-2" title={t("status.confidence", { pct })}>
+      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-track">
+        <div className="h-full rounded-full bg-bar" style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-[11px] tabular-nums text-slate-500">{pct}%</span>
+      <span className="text-[11px] tabular-nums text-fg-2">{pct}%</span>
     </div>
   );
 }

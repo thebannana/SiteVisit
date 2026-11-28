@@ -9,7 +9,7 @@ function render(text: string, key = "m"): ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) return <strong key={k}>{render(part.slice(2, -2), k)}</strong>;
     if (part.startsWith("<mark>") && part.endsWith("</mark>"))
       return (
-        <mark key={k} className="rounded bg-yellow-100 px-0.5 text-inherit">
+        <mark key={k} className="rounded bg-warn-bg px-0.5 text-inherit">
           {render(part.slice(6, -7), k)}
         </mark>
       );

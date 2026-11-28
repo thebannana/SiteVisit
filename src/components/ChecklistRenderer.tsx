@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import {
+  AlertTriangle,
   ChevronDown,
   EyeOff,
   FileSignature,
@@ -27,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { StatusBadge } from "./StatusBadge";
 import { MiniMarkdown } from "./MiniMarkdown";
 import { segmentKey, type ItemsState, type Visibility } from "./checklistLogic";
-import { formatDateTime } from "@/lib/format";
+import { useI18n } from "./i18n";
 
 /** Drag payload used when dragging a photo from the Evidence Inspector / unassigned tray into an ImagePart slot. */
 export const PHOTO_DRAG_TYPE = "application/x-copilot-photo";
@@ -56,6 +57,7 @@ type Props = {
 
 export function ChecklistRenderer(props: Props) {
   const { checklist, items, visibility, lockedSegments, attentionOnly } = props;
+  const { t } = useI18n();
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
 
   const toggle = (bi: number) =>
@@ -81,28 +83,32 @@ export function ChecklistRenderer(props: Props) {
     const isCollapsed = collapsed.has(bi);
     const blockItems = block.segments.flatMap((s) => s.items).filter((i) => visibility.items.has(i.id) && items[i.id]);
     const done = blockItems.filter((i) => ["filled", "verified"].includes(items[i.id].status)).length;
+    const pct = blockItems.length ? (done / blockItems.length) * 100 : 0;
 
     return (
-      <section key={bi} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section key={bi} className="card overflow-hidden">
         <button
           type="button"
           onClick={() => toggle(bi)}
-          className="flex w-full items-center justify-between px-4 py-2.5 text-left"
-          style={{ backgroundColor: block.backgroundColor, color: block.textColor }}
+          aria-expanded={!isCollapsed}
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-subtle sm:px-5"
         >
-          <span className="text-sm font-bold tracking-wide">{block.name}</span>
-          <span className="flex items-center gap-3 text-xs font-medium opacity-90">
-            {blockItems.length > 0 && (
-              <span className="tabular-nums">
-                {done}/{blockItems.length} complete
+          {/* The checklist's own block color, kept as a small accent only. */}
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-line" style={{ backgroundColor: block.backgroundColor }} aria-hidden />
+          <span className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-tight">{block.name}</span>
+          {blockItems.length > 0 && (
+            <span className="hidden items-center gap-2 sm:flex">
+              <span className="h-1.5 w-20 overflow-hidden rounded-full bg-track">
+                <span className="block h-full rounded-full bg-bar" style={{ width: `${pct}%` }} />
               </span>
-            )}
-            <ChevronDown className={cn("h-4 w-4 transition-transform", isCollapsed && "-rotate-90")} />
-          </span>
+            </span>
+          )}
+          {blockItems.length > 0 && <span className="text-xs tabular-nums text-fg-2">{t("cl.complete", { done, total: blockItems.length })}</span>}
+          <ChevronDown className={cn("h-4 w-4 shrink-0 text-fg-3 transition-transform", isCollapsed && "-rotate-90")} strokeWidth={1.8} />
         </button>
 
         {!isCollapsed && (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-line border-t border-line">
             {block.segments.map((segment, si) => {
               const key = segmentKey(bi, si);
               if (!visibility.segments.has(key)) {
@@ -123,22 +129,18 @@ export function ChecklistRenderer(props: Props) {
 
               return (
                 <div key={key}>
-                  <div
-                    className="flex items-center justify-between px-4 py-1.5 text-xs font-semibold"
-                    style={{
-                      backgroundColor: `color-mix(in srgb, ${segment.backgroundColor} 14%, white)`,
-                      color: `color-mix(in srgb, ${segment.backgroundColor} 70%, black)`,
-                      borderLeft: `4px solid ${segment.backgroundColor}`,
-                    }}
-                  >
-                    <span>{segment.name}</span>
+                  <div className="flex items-center justify-between gap-2 bg-subtle px-4 py-2 sm:px-5">
+                    <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-fg-2">
+                      <span className="h-3 w-1 shrink-0 rounded-full" style={{ backgroundColor: segment.backgroundColor }} aria-hidden />
+                      <span className="truncate">{segment.name}</span>
+                    </span>
                     {signedLock && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] text-white">
-                        <Lock className="h-3 w-3" /> Signed & locked
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ok-bg px-2 py-0.5 text-[10px] font-medium text-ok">
+                        <Lock className="h-3 w-3" strokeWidth={2} /> {t("cl.locked")}
                       </span>
                     )}
                   </div>
-                  <div className={cn("space-y-2 p-3", locked && "bg-slate-50/60")}>
+                  <div className={cn("space-y-2 p-3 sm:p-4", locked && "bg-subtle/40")}>
                     {segItems.map((item) => (
                       <ItemCard key={item.id} item={item} segKey={key} locked={locked} {...props} />
                     ))}
@@ -153,11 +155,11 @@ export function ChecklistRenderer(props: Props) {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {rendered}
       {hiddenCount > 0 && (
-        <p className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
-          <EyeOff className="h-3.5 w-3.5" /> {hiddenCount} element(s) hidden by conditional logic
+        <p className="flex items-center justify-center gap-1.5 py-2 text-xs text-fg-3">
+          <EyeOff className="h-3.5 w-3.5" strokeWidth={1.6} /> {t("cl.hidden", { n: hiddenCount })}
         </p>
       )}
     </div>
@@ -181,18 +183,19 @@ function ItemCard({
   onRequestSign,
   readOnly,
 }: Props & { item: ChecklistItem; segKey: string; locked: boolean }) {
+  const { t } = useI18n();
   const result = items[item.id];
   const selected = selectedItemId === item.id;
 
   if (item.type === "Title") {
-    return <h3 className="px-1 pt-2 text-sm font-bold text-slate-800">{item.title}</h3>;
+    return <h3 className="px-1 pt-2 text-sm font-semibold tracking-tight">{item.title}</h3>;
   }
   if (item.type === "Description") {
     return (
-      <div className="flex gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-        <div>
-          <p className="font-semibold text-slate-700">{item.title}</p>
+      <div className="flex gap-2.5 rounded-xl bg-subtle px-3.5 py-2.5 text-xs text-fg-2">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fg-3" strokeWidth={1.8} />
+        <div className="min-w-0 break-words">
+          <p className="font-medium text-fg">{item.title}</p>
           {item.description && <MiniMarkdown className="mt-0.5 whitespace-pre-line" text={item.description} />}
         </div>
       </div>
@@ -200,10 +203,10 @@ function ItemCard({
   }
   if (item.type === "PlannedLayout" || item.type === "Datasheets" || item.type === "ComponentList" || item.type === "CircuitPlan") {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-500">
-        <LayoutGrid className="h-3.5 w-3.5" />
-        <span className="font-medium">{item.title}</span>
-        <span className="ml-auto rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase">{item.type} · display only</span>
+      <div className="flex items-center gap-2 rounded-xl border border-dashed border-line-strong px-3.5 py-2.5 text-xs text-fg-2">
+        <LayoutGrid className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+        <span className="min-w-0 truncate font-medium">{item.title}</span>
+        <span className="ml-auto shrink-0 rounded-full bg-tag-bg px-2 py-0.5 text-[10px] font-medium text-tag">{t("cl.displayOnly", { type: item.type })}</span>
       </div>
     );
   }
@@ -222,32 +225,34 @@ function ItemCard({
       onClick={() => onSelect(item.id)}
       onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onSelect(item.id)}
       className={cn(
-        "cursor-pointer rounded-lg border bg-white p-3 transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400",
-        selected ? "border-sky-400 ring-2 ring-sky-100" : "border-slate-200",
-        result?.status === "conflict" && !selected && "border-amber-300 bg-amber-50/30",
-        result?.status === "missing" && !selected && "border-rose-200 bg-rose-50/20",
+        "cursor-pointer rounded-xl border bg-surface p-3.5 transition duration-150 hover:border-line-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        selected ? "border-fg ring-2 ring-ring" : "border-line",
+        result?.status === "conflict" && !selected && "border-l-[3px] border-l-warn",
+        result?.status === "missing" && !selected && "border-l-[3px] border-l-bad",
       )}
     >
-      <div className="mb-2 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-900">
+      <div className="mb-2.5 flex items-start justify-between gap-3">
+        <div className="min-w-0 break-words">
+          <p className="text-sm font-medium">
             {title}
-            {required && <span className="ml-0.5 text-rose-500">*</span>}
+            {required && <span className="ml-0.5 text-bad">*</span>}
           </p>
-          {description && <MiniMarkdown className="mt-0.5 whitespace-pre-line text-xs text-slate-500" text={description} />}
+          {description && <MiniMarkdown className="mt-0.5 whitespace-pre-line text-xs text-fg-2" text={description} />}
         </div>
         {result ? (
           <StatusBadge status={result.status} confidence={result.confidence} className="shrink-0" />
         ) : (
-          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Pending</span>
+          <span className="shrink-0 rounded-full bg-tag-bg px-2 py-0.5 text-[11px] font-medium text-tag">{t("cl.pending")}</span>
         )}
       </div>
 
       {result?.conflictNote && (
-        <p className="mb-2 rounded-md bg-amber-100/70 px-2 py-1 text-xs text-amber-900">⚠ {result.conflictNote}</p>
+        <p className="mb-2.5 flex items-start gap-1.5 rounded-lg bg-warn-bg px-2.5 py-1.5 text-xs text-warn">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2} /> <span className="min-w-0 break-words">{result.conflictNote}</span>
+        </p>
       )}
 
-      <fieldset disabled={locked} onClick={(e) => e.stopPropagation()} className="disabled:opacity-70">
+      <fieldset disabled={locked} onClick={(e) => e.stopPropagation()} className="min-w-0 disabled:opacity-70">
         {item.type === "Radio" && <RadioInput item={item} result={result} onChange={(v) => onEditValue(item.id, v)} />}
         {item.type === "Checkbox" && <CheckboxInput item={item} result={result} onChange={(v) => onEditValue(item.id, v)} />}
         {item.type === "Freetext" && <FreetextInput item={item} result={result} onCommit={(v) => onEditValue(item.id, v)} />}
@@ -267,15 +272,12 @@ function ItemCard({
 }
 
 function RadioInput({ item, result, onChange }: { item: RadioItem; result?: FilledItemResult; onChange: (v: string | undefined) => void }) {
+  const { t } = useI18n();
   const value = typeof result?.value === "string" ? result.value : "";
   if (item.isDropdown) {
     return (
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value || undefined)}
-        className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm focus:border-sky-400 focus:outline-none"
-      >
-        <option value="">— Select —</option>
+      <select value={value} onChange={(e) => onChange(e.target.value || undefined)} className="field h-10 sm:h-9">
+        <option value="">{t("cl.select")}</option>
         {item.parts.map((p) => (
           <option key={p.id} value={p.id}>
             {p.text}
@@ -294,8 +296,8 @@ function RadioInput({ item, result, onChange }: { item: RadioItem; result?: Fill
             key={p.id}
             onClick={() => onChange(active ? undefined : p.id)}
             className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-              active ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-sky-400",
+              "min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-medium transition duration-150 active:scale-[0.97]",
+              active ? "border-btn bg-btn text-btn-fg" : "border-line bg-surface text-fg hover:border-line-strong hover:bg-subtle",
             )}
             aria-pressed={active}
           >
@@ -310,17 +312,17 @@ function RadioInput({ item, result, onChange }: { item: RadioItem; result?: Fill
 function CheckboxInput({ item, result, onChange }: { item: CheckboxItem; result?: FilledItemResult; onChange: (v: string[]) => void }) {
   const values = Array.isArray(result?.value) ? result.value : [];
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {item.parts.map((p) => (
-        <label key={p.id} className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+        <label key={p.id} className="flex cursor-pointer items-center gap-2.5 text-sm">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300 accent-sky-600"
+            className="h-4 w-4 shrink-0 rounded accent-current text-fg"
             checked={values.includes(p.id)}
             onChange={(e) => onChange(e.target.checked ? [...values, p.id] : values.filter((v) => v !== p.id))}
           />
-          {p.text}
-          {p.required && <span className="text-rose-500">*</span>}
+          <span className="min-w-0 break-words">{p.text}</span>
+          {p.required && <span className="text-bad">*</span>}
         </label>
       ))}
     </div>
@@ -328,6 +330,7 @@ function CheckboxInput({ item, result, onChange }: { item: CheckboxItem; result?
 }
 
 function FreetextInput({ item, result, onCommit }: { item: FreetextItem; result?: FilledItemResult; onCommit: (v: string | undefined) => void }) {
+  const { t } = useI18n();
   const initial = typeof result?.value === "string" ? result.value : "";
   const [draft, setDraft] = useState(initial);
   const [lastInitial, setLastInitial] = useState(initial);
@@ -338,17 +341,16 @@ function FreetextInput({ item, result, onCommit }: { item: FreetextItem; result?
   const commit = () => {
     if (draft !== initial) onCommit(draft.trim() ? draft : undefined);
   };
-  const cls = "w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm focus:border-sky-400 focus:outline-none";
   return item.isSingleLine ? (
-    <input className={cls} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} placeholder="Type an answer…" />
+    <input className="field h-10 sm:h-9" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} placeholder={t("cl.typeAnswer")} />
   ) : (
     <textarea
-      className={cn(cls, "resize-y")}
+      className="field resize-y py-2"
       rows={Math.min(Math.max(item.rows || 3, 2), 8)}
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
-      placeholder="Type an answer…"
+      placeholder={t("cl.typeAnswer")}
     />
   );
 }
@@ -415,6 +417,7 @@ function ImageSlot({
   onAddFiles: (files: File[]) => void;
   onRemove: (url: string) => void;
 }) {
+  const { t } = useI18n();
   const [over, setOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const full = urls.length >= part.maxAttachments;
@@ -443,32 +446,32 @@ function ImageSlot({
         else if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
       }}
       className={cn(
-        "rounded-lg border-2 border-dashed p-2 transition-colors",
-        over ? "border-sky-500 bg-sky-50" : urls.length ? "border-slate-200" : part.required ? "border-rose-200" : "border-slate-200",
+        "min-w-0 rounded-xl border border-dashed p-2.5 transition duration-150",
+        over ? "border-fg bg-subtle" : urls.length ? "border-line" : part.required ? "border-bad/50" : "border-line-strong",
       )}
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <p className="truncate text-xs font-medium text-slate-700" title={part.title}>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <p className="truncate text-xs font-medium" title={part.title}>
           {part.title}
-          {part.required && <span className="text-rose-500">*</span>}
+          {part.required && <span className="text-bad">*</span>}
         </p>
-        <span className="shrink-0 text-[10px] tabular-nums text-slate-400">
+        <span className="shrink-0 text-[10px] tabular-nums text-fg-3">
           {urls.length}/{part.maxAttachments} · {part.allowedAttachmentType}
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {urls.map((url) => (
-          <div key={url} className="group relative h-16 w-16 overflow-hidden rounded-md bg-slate-100">
+          <div key={url} className="group relative h-16 w-16 overflow-hidden rounded-lg bg-subtle">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt={part.title} className="h-full w-full object-cover" />
             {!locked && (
               <button
                 type="button"
                 onClick={() => onRemove(url)}
-                className="absolute right-0.5 top-0.5 hidden rounded-full bg-black/60 p-0.5 text-white group-hover:block"
-                aria-label="Remove photo"
+                className="absolute top-0.5 right-0.5 rounded-full bg-black/60 p-0.5 text-white sm:hidden sm:group-hover:block"
+                aria-label={t("cl.removePhoto")}
               >
-                <X className="h-3 w-3" />
+                <X className="h-3 w-3" strokeWidth={2} />
               </button>
             )}
           </div>
@@ -477,10 +480,10 @@ function ImageSlot({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-md bg-slate-50 text-[10px] text-slate-400 hover:bg-sky-50 hover:text-sky-600"
+            className="flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-lg bg-subtle text-[10px] text-fg-3 transition hover:bg-subtle-2 hover:text-fg"
           >
-            <ImagePlus className="h-4 w-4" />
-            Drop / add
+            <ImagePlus className="h-4 w-4" strokeWidth={1.6} />
+            {t("cl.dropAdd")}
           </button>
         )}
       </div>
@@ -512,36 +515,33 @@ function SignatureCard({
   onRequestSign: (item: SignatureItem, segKey: string) => void;
   readOnly?: boolean;
 }) {
-  const who = { User: "Consultant", Customer: "Customer", Other: "Other person" }[item.signingPersonType];
+  const { t, formatDateTime } = useI18n();
+  const who = t(item.signingPersonType === "User" ? "cl.who.User" : item.signingPersonType === "Customer" ? "cl.who.Customer" : "cl.who.Other");
+  const meta = [t("cl.sigMeta", { who }), item.locksSegment ? t("cl.locksSegment") : null, t("cl.neverAuto")].filter(Boolean).join(" · ");
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-violet-200 bg-violet-50/40 p-3">
-      <div className="flex items-center gap-2.5">
-        <FileSignature className="h-5 w-5 text-violet-600" />
-        <div>
-          <p className="text-sm font-medium text-slate-900">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3.5">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="icon-tile h-9 w-9">
+          <FileSignature className="h-[18px] w-[18px]" strokeWidth={1.6} />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-medium">
             {item.title}
-            {item.required && <span className="text-rose-500">*</span>}
+            {item.required && <span className="text-bad">*</span>}
           </p>
-          <p className="text-xs text-slate-500">
-            {who} signature{item.locksSegment ? " · locks this segment" : ""} · never auto-filled
-          </p>
+          <p className="text-xs text-fg-2">{meta}</p>
         </div>
       </div>
       {signature ? (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-          <Lock className="h-3 w-3" /> Signed by {signature.signerName} ·{" "}
-          {formatDateTime(signature.signedAt)}
+        <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-medium text-ok">
+          <Lock className="h-3 w-3" strokeWidth={2} /> {t("cl.signedBy", { name: signature.signerName, date: formatDateTime(signature.signedAt) })}
         </span>
       ) : readOnly ? (
-        <span className="text-xs text-slate-400">Not signed</span>
+        <span className="text-xs text-fg-3">{t("cl.notSigned")}</span>
       ) : (
-        <button
-          type="button"
-          onClick={() => onRequestSign(item, segKey)}
-          className="inline-flex items-center gap-1.5 rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-violet-700"
-        >
-          <PenLine className="h-3.5 w-3.5" />
-          {item.locksSegment ? "Sign & Lock" : "Sign"}
+        <button type="button" onClick={() => onRequestSign(item, segKey)} className="btn-primary h-9 px-3.5 text-xs">
+          <PenLine className="h-3.5 w-3.5" strokeWidth={1.8} />
+          {item.locksSegment ? t("cl.signLock") : t("cl.sign")}
         </button>
       )}
     </div>

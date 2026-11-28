@@ -14,7 +14,7 @@ import { EvidenceInspector, PhotoLightbox, RedFlagsBanner } from "./RightPanel";
 import { PipelineProgress } from "./PipelineProgress";
 import { SignModal, type SignTarget } from "./SignModal";
 import { callApi } from "./api";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { useI18n } from "./i18n";
 
 type Items = Record<string, FilledItemResult>;
 
@@ -36,6 +36,7 @@ function optimistic(items: Items, itemId: string, change: ItemChange): Items {
 
 export function ReportReview({ initial, generatingNow }: { initial: ReportDetail; generatingNow: boolean }) {
   const router = useRouter();
+  const { t, formatDate, formatDateTime } = useI18n();
   const [report, setReport] = useState(initial);
   const [items, setItems] = useState<Items>(initial.items);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -89,7 +90,7 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
       }
     } else {
       setSaveState("error");
-      setSaveError(r.kind === "error" ? r.message : "Could not save. Check your connection.");
+      setSaveError(r.kind === "error" ? r.message : t("review.err.save"));
       await reload();
     }
   };
@@ -108,7 +109,7 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
     const r = await callApi<{ photos: { url: string }[] }>(`/api/reports/${report.id}/photos`, { method: "POST", body: form });
     if (r.kind !== "ok") {
       setSaveState("error");
-      return setSaveError(r.kind === "error" ? r.message : "Upload failed.");
+      return setSaveError(r.kind === "error" ? r.message : t("review.err.upload"));
     }
     addPhotos(itemId, partId, r.data.photos.map((p) => p.url));
   };
@@ -123,12 +124,12 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
   };
 
   const deleteDraft = async () => {
-    if (!window.confirm(`Delete the draft “${report.title}”? This can’t be undone.`)) return;
+    if (!window.confirm(t("review.confirmDelete", { title: report.title }))) return;
     const r = await callApi(`/api/reports/${report.id}`, { method: "DELETE" });
     if (r.kind === "ok") {
       router.push("/reports");
       router.refresh();
-    } else setSaveError(r.kind === "error" ? r.message : "Could not delete.");
+    } else setSaveError(r.kind === "error" ? r.message : t("review.err.delete"));
   };
 
   // ------------------------------------------------------------------ signing
@@ -145,7 +146,7 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
   const requestSign = (item: SignatureItem, segKey: string) =>
     setSignTarget({
       itemIds: [item.id],
-      title: item.locksSegment ? "Sign & lock section" : "Sign",
+      title: item.locksSegment ? t("review.sign.lockSection") : t("review.sign.one"),
       subtitle: `${item.title} · ${segmentName(segKey)}`,
       needsPhone: item.signingPersonType !== "User",
     });
@@ -153,13 +154,18 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
   const signAllOwn = () =>
     setSignTarget({
       itemIds: visibleSignatures.length === 0 ? [] : ownUnsigned.map((s) => s.item.id),
-      title: visibleSignatures.length === 0 ? "Sign & close report" : `Sign ${ownUnsigned.length} signature${ownUnsigned.length === 1 ? "" : "s"}`,
+      title:
+        visibleSignatures.length === 0
+          ? t("review.sign.closeReport")
+          : ownUnsigned.length === 1
+            ? t("review.sign.count.one", { n: ownUnsigned.length })
+            : t("review.sign.count.other", { n: ownUnsigned.length }),
       subtitle:
         visibleSignatures.length === 0
-          ? "Confirms the report and closes it."
+          ? t("review.sign.sub.close")
           : otherUnsigned.length
-            ? "Your signatures. The customer signs their own field separately."
-            : "Signs every remaining field and closes the report.",
+            ? t("review.sign.sub.customerSeparate")
+            : t("review.sign.sub.all"),
       needsPhone: false,
     });
 
@@ -179,130 +185,122 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-200 bg-white px-5 py-2.5">
-        <Link href="/reports" className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800">
-          <ChevronLeft className="h-4 w-4" /> Reports
-        </Link>
-        <div className="min-w-0">
-          <h1 className="truncate text-sm font-bold text-slate-900">{report.title}</h1>
-          <p className="text-[11px] text-slate-500">
-            {report.ownerName} · created {formatDateTime(report.createdAt)}
-          </p>
+      <div className="shrink-0 border-b border-line bg-surface px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <Link href="/reports" className="btn-ghost h-9 px-2 text-xs">
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.8} /> {t("review.back")}
+          </Link>
+          <div className="min-w-0 flex-1 basis-48">
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="truncate text-base font-semibold tracking-tight">{report.title}</h1>
+              <span
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+                  closed ? "bg-ok-bg text-ok" : "bg-tag-bg text-tag",
+                )}
+              >
+                {closed ? <Lock className="h-3 w-3" strokeWidth={2} /> : <PenLine className="h-3 w-3" strokeWidth={2} />}{" "}
+                {closed ? t("review.closed", { date: formatDate(report.closedAt ?? 0) }) : t("review.draft")}
+              </span>
+            </div>
+            <p className="truncate text-xs text-fg-2">{t("review.meta", { owner: report.ownerName, date: formatDateTime(report.createdAt) })}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {!closed && (
+              <span className="text-[11px] text-fg-3" aria-live="polite">
+                {saveState === "saving" ? t("review.saving") : saveState === "saved" ? t("review.saved") : saveState === "error" ? t("review.notSaved") : ""}
+              </span>
+            )}
+            {closed ? (
+              <Link href={`/reports/${report.id}/print`} target="_blank" className="btn-primary h-9 px-3.5 text-xs">
+                <FileDown className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("review.savePdf")}
+              </Link>
+            ) : (
+              <>
+                <button type="button" onClick={deleteDraft} className="btn-secondary h-9 px-3 text-xs">
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("review.deleteDraft")}
+                </button>
+                {report.result && (ownUnsigned.length > 0 || visibleSignatures.length === 0) && (
+                  <button type="button" onClick={signAllOwn} className="btn-primary h-9 px-3.5 text-xs">
+                    <PenLine className="h-3.5 w-3.5" strokeWidth={1.8} />{" "}
+                    {visibleSignatures.length === 0 ? t("review.signClose") : otherUnsigned.length ? t("review.signMine") : t("review.signAllClose")}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
-        <span
-          className={cn(
-            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-            closed ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800",
-          )}
-        >
-          {closed ? <Lock className="h-3 w-3" /> : <PenLine className="h-3 w-3" />} {closed ? `Closed ${formatDate(report.closedAt ?? 0)}` : "Draft"}
-        </span>
         {report.result && (
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <Stat label="complete" value={`${complete}/${visibleFillable.length}`} cls="text-slate-900" />
-            <Stat label="conflicts" value={counts.conflict} cls="text-amber-700" />
-            <Stat label="missing" value={counts.missing} cls="text-rose-700" />
-            <Stat label="signed" value={`${visibleSignatures.length - unsigned.length}/${visibleSignatures.length}`} cls="text-violet-700" />
+          <div className="mt-3 grid grid-cols-4 gap-2 sm:flex sm:gap-6">
+            <Stat label={t("review.stat.complete")} value={`${complete}/${visibleFillable.length}`} />
+            <Stat label={t("review.stat.conflicts")} value={counts.conflict} tone={counts.conflict ? "warn" : undefined} />
+            <Stat label={t("review.stat.missing")} value={counts.missing} tone={counts.missing ? "bad" : undefined} />
+            <Stat label={t("review.stat.signed")} value={`${visibleSignatures.length - unsigned.length}/${visibleSignatures.length}`} />
           </div>
         )}
-        <div className="ml-auto flex items-center gap-2">
-          {!closed && (
-            <span className="text-[11px] text-slate-400">
-              {saveState === "saving" ? "Saving…" : saveState === "saved" ? "All changes saved" : saveState === "error" ? "Not saved" : ""}
-            </span>
-          )}
-          {closed ? (
-            <Link
-              href={`/reports/${report.id}/print`}
-              target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              <FileDown className="h-3.5 w-3.5" /> Save as PDF
-            </Link>
-          ) : (
-            <>
-              <button type="button" onClick={deleteDraft} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50">
-                <Trash2 className="h-3.5 w-3.5" /> Delete draft
-              </button>
-              {report.result && (ownUnsigned.length > 0 || visibleSignatures.length === 0) && (
-                <button
-                  type="button"
-                  onClick={signAllOwn}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700"
-                >
-                  <PenLine className="h-3.5 w-3.5" /> {visibleSignatures.length === 0 ? "Sign & close" : otherUnsigned.length ? "Sign my fields" : "Sign all & close"}
-                </button>
-              )}
-            </>
-          )}
-        </div>
       </div>
 
-      {saveError && (
-        <p className="flex items-center gap-1.5 bg-rose-50 px-5 py-1.5 text-xs text-rose-700">
-          <AlertCircle className="h-3.5 w-3.5" /> {saveError}
-        </p>
-      )}
+      <div aria-live="polite">
+        {saveError && (
+          <p className="flex items-center gap-1.5 bg-bad-bg px-5 py-2 text-xs text-bad">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} /> {saveError}
+          </p>
+        )}
+      </div>
       {!closed && report.result && otherUnsigned.length > 0 && ownUnsigned.length === 0 && (
-        <p className="bg-violet-50 px-5 py-1.5 text-xs text-violet-800">Waiting for the customer’s signature: use “Sign” on their field to send the code to their phone.</p>
+        <p className="bg-subtle px-5 py-2 text-xs text-fg-2">{t("review.waitingCustomer")}</p>
       )}
 
       {!report.result ? (
-        <main className="mx-auto w-full max-w-lg flex-1 px-6 py-12">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <main className="mx-auto w-full max-w-lg flex-1 px-4 py-10 sm:px-6 sm:py-12">
+          <div className="card p-6">
             {generating ? (
               <>
-                <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-800">
-                  <Loader2 className="h-4 w-4 animate-spin" /> The copilot is filling in the checklist…
+                <p className="mb-5 flex items-center gap-2 text-sm font-medium">
+                  <Loader2 className="h-4 w-4 animate-spin" /> {t("review.generatingTitle")}
                 </p>
                 <PipelineProgress running finished={false} />
-                <button type="button" onClick={reload} className="mt-4 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800">
-                  <RefreshCw className="h-3.5 w-3.5" /> Check again
+                <button type="button" onClick={reload} className="btn-ghost mt-5 h-9 px-2 text-xs">
+                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("review.checkAgain")}
                 </button>
               </>
             ) : (
               <>
-                <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <AlertCircle className="h-4 w-4 text-rose-600" /> The checklist hasn’t been generated yet
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <AlertCircle className="h-4 w-4 text-bad" strokeWidth={1.8} /> {t("review.notGenerated")}
                 </p>
-                {report.runError && <p className="mt-2 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700">Last attempt failed: {report.runError}</p>}
-                <p className="mt-2 text-xs text-slate-500">Your uploads are saved in this draft. Try again:</p>
-                <button
-                  type="button"
-                  onClick={runGeneration}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-600 to-emerald-600 py-2.5 text-sm font-semibold text-white"
-                >
-                  <Sparkles className="h-4 w-4" /> Generate checklist
+                {report.runError && <p className="mt-3 rounded-xl bg-bad-bg px-3 py-2 text-xs break-words text-bad">{t("review.lastFailed", { error: report.runError })}</p>}
+                <p className="mt-3 text-sm text-fg-2">{t("review.uploadsSaved")}</p>
+                <button type="button" onClick={runGeneration} className="btn-primary mt-5 h-11 w-full sm:h-10">
+                  <Sparkles className="h-4 w-4" strokeWidth={1.8} /> {t("review.generate")}
                 </button>
               </>
             )}
           </div>
         </main>
       ) : (
-        <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_380px]">
-          <section className="overflow-y-auto p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-slate-900">{checklist.name ?? "Site visit checklist"}</h2>
-                <p className="text-xs text-slate-500">
+        <main className="flex-1 lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
+          <section className="min-w-0 p-4 sm:p-5 lg:overflow-y-auto">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold tracking-tight">{checklist.name ?? t("review.checklistFallback")}</h2>
+                <p className="text-sm text-fg-2">
                   {closed ? (
-                    <span className="inline-flex items-center gap-1">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Signed and closed. This report is read-only.
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="h-4 w-4 text-ok" strokeWidth={1.8} /> {t("review.closedReadOnly")}
                     </span>
                   ) : (
-                    "Click an item to see its evidence. Fix anything wrong or missing, then sign."
+                    t("review.hint")
                   )}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAttentionOnly((v) => !v)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium",
-                  attentionOnly ? "border-amber-400 bg-amber-50 text-amber-800" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
-                )}
+                aria-pressed={attentionOnly}
+                className={cn("h-9 px-3 text-xs", attentionOnly ? "btn-primary" : "btn-secondary")}
               >
-                <Filter className="h-3.5 w-3.5" /> {attentionOnly ? "Showing needs attention" : "Needs attention only"}
+                <Filter className="h-3.5 w-3.5" strokeWidth={1.8} /> {attentionOnly ? t("review.attentionOn") : t("review.attentionOff")}
               </button>
             </div>
             <ChecklistRenderer
@@ -323,7 +321,7 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
             />
           </section>
 
-          <aside className="space-y-5 overflow-y-auto border-l border-slate-200 bg-slate-50 p-4">
+          <aside className="space-y-6 border-t border-line bg-canvas p-4 sm:p-5 lg:overflow-y-auto lg:border-t-0 lg:border-l">
             <RedFlagsBanner key={report.result.runId} flags={report.result.flags} onOpenPhoto={setLightbox} />
             <EvidenceInspector
               item={selectedItem}
@@ -359,11 +357,11 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
   );
 }
 
-function Stat({ label, value, cls }: { label: string; value: number | string; cls: string }) {
+function Stat({ label, value, tone }: { label: string; value: number | string; tone?: "warn" | "bad" }) {
   return (
-    <span className="flex items-baseline gap-1">
-      <span className={cn("text-sm font-bold tabular-nums", cls)}>{value}</span>
-      <span className="text-slate-500">{label}</span>
+    <span className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+      <span className={cn("text-base font-semibold tabular-nums", tone === "warn" ? "text-warn" : tone === "bad" ? "text-bad" : "text-fg")}>{value}</span>
+      <span className="truncate text-[11px] text-fg-2 sm:text-xs">{label}</span>
     </span>
   );
 }

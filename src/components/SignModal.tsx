@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { KeyRound, Loader2, Lock, Phone, ShieldCheck, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertCircle, KeyRound, Loader2, Lock, Phone, ShieldCheck, X } from "lucide-react";
 import type { ReportDetail } from "@/lib/reportTypes";
 import { postJson } from "./api";
+import { useI18n } from "./i18n";
 
 export type SignTarget = {
   itemIds: string[];
@@ -24,11 +25,19 @@ export function SignModal({
   onClose: () => void;
   onSigned: (report: ReportDetail) => void;
 }) {
+  const { t } = useI18n();
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [request, setRequest] = useState<{ id: string; phoneHint: string; demo: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Esc closes, like a click on the backdrop.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const send = async () => {
     setBusy(true);
@@ -39,7 +48,7 @@ export function SignModal({
     });
     setBusy(false);
     if (r.kind === "ok") setRequest({ id: r.data.signRequestId, phoneHint: r.data.phoneHint, demo: r.data.demo });
-    else setError(r.kind === "error" ? r.message : "The server is not reachable.");
+    else setError(r.kind === "error" ? r.message : t("common.serverUnreachable"));
   };
 
   const verify = async () => {
@@ -49,7 +58,7 @@ export function SignModal({
     const r = await postJson<{ report: ReportDetail }>(`/api/reports/${reportId}/sign/verify`, { signRequestId: request.id, code });
     setBusy(false);
     if (r.kind === "ok") return onSigned(r.data.report);
-    const msg = r.kind === "error" ? r.message : "The server is not reachable.";
+    const msg = r.kind === "error" ? r.message : t("common.serverUnreachable");
     setError(msg);
     if (/request a new one/i.test(msg)) {
       setRequest(null);
@@ -58,20 +67,29 @@ export function SignModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal>
-        <div className="mb-4 flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-violet-100 p-2.5">
-              <ShieldCheck className="h-5 w-5 text-violet-700" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">{target.title}</h2>
-              <p className="text-xs text-slate-500">{target.subtitle}</p>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+      <div
+        className="w-full rounded-t-3xl border border-line bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-3xl sm:pb-6"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sign-modal-title"
+      >
+        <span aria-hidden className="mx-auto -mt-2 mb-4 block h-1.5 w-10 rounded-full bg-track sm:hidden" />
+        <div className="mb-5 flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="icon-tile">
+              <ShieldCheck className="h-5 w-5" strokeWidth={1.6} />
+            </span>
+            <div className="min-w-0">
+              <h2 id="sign-modal-title" className="text-base font-semibold tracking-tight">
+                {target.title}
+              </h2>
+              <p className="text-xs break-words text-fg-2">{target.subtitle}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100" aria-label="Close">
-            <X className="h-4 w-4" />
+          <button type="button" onClick={onClose} className="rounded-xl p-1.5 text-fg-3 transition hover:bg-subtle hover:text-fg" aria-label={t("common.close")}>
+            <X className="h-4 w-4" strokeWidth={1.8} />
           </button>
         </div>
 
@@ -81,30 +99,30 @@ export function SignModal({
             if (request) verify();
             else send();
           }}
-          className="space-y-3"
+          className="space-y-4"
         >
           {!request ? (
             <>
               {target.needsPhone ? (
-                <label className="block text-xs font-medium text-slate-700">
-                  Signer’s mobile number
-                  <div className="mt-1 flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 focus-within:border-violet-500">
-                    <Phone className="h-4 w-4 text-slate-400" />
-                    <input autoFocus type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+49 151 2345678" className="w-full text-sm outline-none" />
+                <label className="block text-sm font-medium">
+                  {t("sign.phone")}
+                  <div className="mt-1.5 flex h-11 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 transition focus-within:border-fg focus-within:ring-2 focus-within:ring-ring sm:h-10">
+                    <Phone className="h-4 w-4 shrink-0 text-fg-3" strokeWidth={1.6} />
+                    <input autoFocus type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+49 151 2345678" className="w-full bg-transparent text-base outline-none placeholder:text-fg-3 sm:text-sm" />
                   </div>
                 </label>
               ) : (
-                <p className="text-xs text-slate-600">We’ll text a one-time code to the phone number on your account to confirm it’s you signing.</p>
+                <p className="text-sm text-fg-2">{t("sign.ownPhone")}</p>
               )}
-              <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Send code
+              <button type="submit" disabled={busy} className="btn-primary h-11 w-full sm:h-10">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" strokeWidth={1.8} />} {t("sign.send")}
               </button>
             </>
           ) : (
             <>
-              {request.demo && <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">Demo mode: no SMS was sent. Use code 123456.</p>}
-              <label className="block text-xs font-medium text-slate-700">
-                Code sent to the phone ending in {request.phoneHint.replace(/•/g, "")}
+              {request.demo && <p className="rounded-xl bg-warn-bg px-3 py-2.5 text-xs font-medium text-warn">{t("login.demo")}</p>}
+              <label className="block text-sm font-medium">
+                {t("sign.codeTo", { hint: request.phoneHint.replace(/•/g, "") })}
                 <input
                   autoFocus
                   inputMode="numeric"
@@ -113,15 +131,21 @@ export function SignModal({
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="••••••"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-center font-mono text-lg tracking-[0.5em] outline-none focus:border-violet-500"
+                  className="field mt-1.5 h-14 text-center font-mono text-2xl tracking-[0.5em] sm:text-2xl"
                 />
               </label>
-              <button type="submit" disabled={busy || code.length < 4} className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />} Verify & sign
+              <button type="submit" disabled={busy || code.length < 4} className="btn-primary h-11 w-full sm:h-10">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" strokeWidth={1.8} />} {t("sign.verify")}
               </button>
             </>
           )}
-          {error && <p className="text-xs text-rose-600">{error}</p>}
+          <div aria-live="polite">
+            {error && (
+              <p className="flex items-start gap-2 rounded-xl bg-bad-bg px-3 py-2.5 text-xs text-bad">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} /> {error}
+              </p>
+            )}
+          </div>
         </form>
       </div>
     </div>
