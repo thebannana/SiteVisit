@@ -18,7 +18,7 @@ export class ConfigError extends Error {}
 function resolvePrivateKey(raw: string): string {
   const value = raw.trim().replace(/^["']|["']$/g, "");
   if (value.startsWith("-----")) return value.replace(/\\n/g, "\n");
-  const resolved = path.resolve(process.cwd(), value);
+  const resolved = path.resolve(/*turbopackIgnore: true*/ process.cwd(), value);
   if (!fs.existsSync(resolved)) throw new ConfigError(`VONAGE_PRIVATE_KEY points to a file that doesn't exist (${path.basename(value)}).`);
   return fs.readFileSync(resolved, "utf8");
 }

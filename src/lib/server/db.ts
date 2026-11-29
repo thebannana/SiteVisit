@@ -9,7 +9,7 @@ import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { hashPassword } from "./passwords";
 
-export const DATA_DIR = path.resolve(process.cwd(), process.env.SITEVISIT_DATA_DIR ?? "data");
+export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.SITEVISIT_DATA_DIR ?? "data");
 export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 
 const SCHEMA = `
