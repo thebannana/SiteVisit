@@ -50,8 +50,6 @@ export function ReportReview({ initial, generatingNow, canReopen }: { initial: R
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [signTarget, setSignTarget] = useState<SignTarget | null>(null);
   const [reopening, setReopening] = useState(false);
-  const [homeownerPhone, setHomeownerPhone] = useState("");
-  const [smsSent, setSmsSent] = useState<Record<string, { at: string; demo: boolean }>>({});
   const [lightbox, setLightbox] = useState<string | null>(null);
 
   const closed = report.status === "closed";
@@ -343,10 +341,6 @@ export function ReportReview({ initial, generatingNow, canReopen }: { initial: R
               attentionItems={closed ? [] : attentionItems}
               onSelectItem={setSelectedItemId}
               onOpenPhoto={setLightbox}
-              homeownerPhone={homeownerPhone}
-              onHomeownerPhone={setHomeownerPhone}
-              smsSent={smsSent}
-              onSmsSent={(itemId, demo) => setSmsSent((prev) => ({ ...prev, [itemId]: { at: new Date().toISOString(), demo } }))}
             />
           </aside>
         </main>

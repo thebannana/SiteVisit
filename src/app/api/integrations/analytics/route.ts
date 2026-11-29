@@ -24,7 +24,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/server/session";
 import { z } from "zod";
-import { getAnalyticsKPIs, logRunResult } from "@/lib/integrations/clickhouse";
+import { getAnalyticsKPIs, logRunResult, reportRunPrefix } from "@/lib/integrations/clickhouse";
+import { listReports } from "@/lib/server/reports";
 
 // ---------------------------------------------------------------------------
 // Minimal zod schema for CopilotRunResult (structural validation only —
@@ -77,7 +78,8 @@ export async function GET() {
   if (auth instanceof NextResponse) return auth;
 
   try {
-    const kpis = await getAnalyticsKPIs();
+    // Only runs of reports that still exist.
+    const kpis = await getAnalyticsKPIs({ runIdPrefixes: listReports(auth).map((r) => reportRunPrefix(r.id)) });
     return NextResponse.json(kpis);
   } catch (err) {
     console.error("[Analytics] GET error:", err);

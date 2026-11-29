@@ -3,6 +3,7 @@ import { z } from "zod";
 import { jsonError, readJson } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/session";
 import { accessibleReport, deleteReport, isGenerating, toDetail, updateItems } from "@/lib/server/reports";
+import { deleteReportRuns } from "@/lib/integrations/clickhouse";
 
 export const runtime = "nodejs";
 
@@ -44,5 +45,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
   if (row.status !== "draft") return jsonError("Closed reports can’t be deleted.", 409);
   if (isGenerating(String(row.id))) return jsonError("Wait until generation has finished.", 409);
   await deleteReport(String(row.id));
+  // Remove the report's pipeline runs from telemetry too, so analytics only reflect existing reports.
+  await deleteReportRuns(String(row.id));
   return NextResponse.json({ ok: true });
 }
