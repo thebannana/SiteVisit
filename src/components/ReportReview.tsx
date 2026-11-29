@@ -13,6 +13,7 @@ import { FILLABLE_TYPES, allItems, computeVisibility, lockedSegmentKeys, signatu
 import { EvidenceInspector, PhotoLightbox, RedFlagsBanner } from "./RightPanel";
 import { PipelineProgress } from "./PipelineProgress";
 import { SignModal, type SignTarget } from "./SignModal";
+import { SummaryPlayer } from "./SummaryPlayer";
 import { callApi } from "./api";
 import { useI18n } from "./i18n";
 
@@ -211,6 +212,7 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
                 {saveState === "saving" ? t("review.saving") : saveState === "saved" ? t("review.saved") : saveState === "error" ? t("review.notSaved") : ""}
               </span>
             )}
+            {report.result && <SummaryPlayer reportId={report.id} version={report.updatedAt} />}
             {closed ? (
               <Link href={`/reports/${report.id}/print`} target="_blank" className="btn-primary h-9 px-3.5 text-xs">
                 <FileDown className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("review.savePdf")}
