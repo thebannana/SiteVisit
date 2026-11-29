@@ -8,5 +8,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (!user) redirect("/login");
   const row = accessibleReport(user, (await params).id);
   if (!row) notFound();
-  return <ReportReview initial={toDetail(row)} generatingNow={isGenerating(String(row.id))} />;
+  // Owners and admins may reopen a closed report (shown once it is closed, even after signing on the page).
+  const mayReopen = user.role === "admin" || String(row.owner_id) === user.id;
+  return <ReportReview initial={toDetail(row)} generatingNow={isGenerating(String(row.id))} canReopen={mayReopen} />;
 }

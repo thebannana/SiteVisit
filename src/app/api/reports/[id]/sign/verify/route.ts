@@ -3,8 +3,17 @@ import { z } from "zod";
 import { db, now, parseJson } from "@/lib/server/db";
 import { jsonError, readJson } from "@/lib/server/http";
 import { requireUser } from "@/lib/server/session";
-import { accessibleReport, closeWithoutSignatureItems, getReportRow, hasSignatureItems, recordSignatures, signTargets, toDetail } from "@/lib/server/reports";
-import type { SignatureEntry } from "@/lib/reportTypes";
+import {
+  accessibleReport,
+  addReportEvent,
+  closeWithoutSignatureItems,
+  getReportRow,
+  hasSignatureItems,
+  recordSignatures,
+  signTargets,
+  toDetail,
+} from "@/lib/server/reports";
+import type { SignatureEntry, SignerRole } from "@/lib/reportTypes";
 import { checkVerification, maskPhone } from "@/lib/server/vonage";
 
 export const runtime = "nodejs";
@@ -57,17 +66,30 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!fresh || fresh.status !== "draft") return jsonError("This report is already closed.", 409);
   const itemIds = parseJson<string[]>(reqRow.item_ids_json, []);
 
+  const actor = { id: user.id, name: `${user.firstName} ${user.lastName}` };
   if (itemIds.length === 0) {
     if (hasSignatureItems(fresh)) return jsonError("Sign the checklist’s signature fields instead.", 409);
     closeWithoutSignatureItems(reportId);
+    addReportEvent(reportId, actor, "closed");
   } else {
     const t = signTargets(fresh, itemIds);
     if ("error" in t) return jsonError(t.error ?? "Cannot sign.", 409);
     const signedAt = new Date().toISOString();
-    const signerName = t.signer === "user" ? `${user.firstName} ${user.lastName}` : "Customer";
+    const phoneHint = maskPhone(String(reqRow.phone));
     const entries: Record<string, SignatureEntry> = {};
-    for (const s of t.targets) entries[s.item.id] = { signedAt, signerName, phoneHint: maskPhone(String(reqRow.phone)), segmentKey: s.segmentKey };
-    recordSignatures(reportId, entries);
+    for (const s of t.targets) {
+      const signerRole: SignerRole = t.signer === "user" ? "consultant" : s.item.signingPersonType === "Customer" ? "customer" : "other";
+      const signerName = t.signer === "user" ? actor.name : String(reqRow.signer_name ?? "") || "Customer";
+      entries[s.item.id] = { signedAt, signerName, signerRole, phoneHint, segmentKey: s.segmentKey };
+    }
+    const first = Object.values(entries)[0];
+    addReportEvent(reportId, actor, "signed", null, {
+      signerName: first.signerName,
+      signerRole: first.signerRole,
+      phoneHint,
+      fields: t.targets.map((s) => s.item.title),
+    });
+    if (recordSignatures(reportId, entries).closed) addReportEvent(reportId, actor, "closed");
   }
 
   return NextResponse.json({ report: toDetail(getReportRow(reportId)!) });

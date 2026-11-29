@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, KeyRound, Loader2, Lock, Phone, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, KeyRound, Loader2, Lock, Phone, ShieldCheck, User, X } from "lucide-react";
 import type { ReportDetail } from "@/lib/reportTypes";
 import { postJson } from "./api";
 import { useI18n } from "./i18n";
@@ -27,6 +27,7 @@ export function SignModal({
 }) {
   const { t } = useI18n();
   const [phone, setPhone] = useState("");
+  const [signerName, setSignerName] = useState("");
   const [code, setCode] = useState("");
   const [request, setRequest] = useState<{ id: string; phoneHint: string; demo: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,6 +46,7 @@ export function SignModal({
     const r = await postJson<{ signRequestId: string; phoneHint: string; demo: boolean }>(`/api/reports/${reportId}/sign/start`, {
       itemIds: target.itemIds,
       phone: target.needsPhone ? phone : undefined,
+      signerName: target.needsPhone ? signerName : undefined,
     });
     setBusy(false);
     if (r.kind === "ok") setRequest({ id: r.data.signRequestId, phoneHint: r.data.phoneHint, demo: r.data.demo });
@@ -104,13 +106,30 @@ export function SignModal({
           {!request ? (
             <>
               {target.needsPhone ? (
-                <label className="block text-sm font-medium">
-                  {t("sign.phone")}
-                  <div className="mt-1.5 flex h-11 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 transition focus-within:border-fg focus-within:ring-2 focus-within:ring-ring sm:h-10">
-                    <Phone className="h-4 w-4 shrink-0 text-fg-3" strokeWidth={1.6} />
-                    <input autoFocus type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+49 151 2345678" className="w-full bg-transparent text-base outline-none placeholder:text-fg-3 sm:text-sm" />
-                  </div>
-                </label>
+                <>
+                  <label className="block text-sm font-medium">
+                    {t("sign.name")}
+                    <div className="mt-1.5 flex h-11 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 transition focus-within:border-fg focus-within:ring-2 focus-within:ring-ring sm:h-10">
+                      <User className="h-4 w-4 shrink-0 text-fg-3" strokeWidth={1.6} />
+                      <input
+                        autoFocus
+                        autoComplete="off"
+                        value={signerName}
+                        onChange={(e) => setSignerName(e.target.value)}
+                        maxLength={100}
+                        placeholder="Max Becker"
+                        className="w-full bg-transparent text-base outline-none placeholder:text-fg-3 sm:text-sm"
+                      />
+                    </div>
+                  </label>
+                  <label className="block text-sm font-medium">
+                    {t("sign.phone")}
+                    <div className="mt-1.5 flex h-11 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 transition focus-within:border-fg focus-within:ring-2 focus-within:ring-ring sm:h-10">
+                      <Phone className="h-4 w-4 shrink-0 text-fg-3" strokeWidth={1.6} />
+                      <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+49 151 2345678" className="w-full bg-transparent text-base outline-none placeholder:text-fg-3 sm:text-sm" />
+                    </div>
+                  </label>
+                </>
               ) : (
                 <p className="text-sm text-fg-2">{t("sign.ownPhone")}</p>
               )}

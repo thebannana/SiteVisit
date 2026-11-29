@@ -90,7 +90,39 @@ CREATE TABLE IF NOT EXISTS sign_requests (
   created_at INTEGER NOT NULL,
   expires_at INTEGER NOT NULL
 );
+
+-- Audit trail per report: who signed, closed or reopened it, when and why.
+CREATE TABLE IF NOT EXISTS report_events (
+  id TEXT PRIMARY KEY,
+  report_id TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+  user_id TEXT REFERENCES users(id),
+  actor_name TEXT NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('signed', 'closed', 'reopened')),
+  reason TEXT,
+  details_json TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS report_events_report ON report_events(report_id, created_at);
+
+-- Pending "reopen a closed report" requests, confirmed with an SMS code.
+CREATE TABLE IF NOT EXISTS reopen_requests (
+  id TEXT PRIMARY KEY,
+  report_id TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  reason TEXT NOT NULL,
+  verify_request_id TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
 `;
+
+/** Adds columns introduced after a database was first created. */
+function migrate(conn: DatabaseSync) {
+  const has = (table: string, column: string) =>
+    conn.prepare(`SELECT 1 AS ok FROM pragma_table_info('${table}') WHERE name = ?`).get(column) !== undefined;
+  if (!has("sign_requests", "signer_name")) conn.exec("ALTER TABLE sign_requests ADD COLUMN signer_name TEXT");
+}
 
 const globalForDb = globalThis as unknown as { __siteVisitDb?: DatabaseSync };
 
@@ -100,6 +132,7 @@ export function db(): DatabaseSync {
   const conn = new DatabaseSync(path.join(DATA_DIR, "sitevisit.db"));
   conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
   conn.exec(SCHEMA);
+  migrate(conn);
   seedAdmin(conn);
   globalForDb.__siteVisitDb = conn;
   return conn;
