@@ -233,14 +233,46 @@ export async function logEvalResult(evalResult: EvalResult): Promise<void> {
   }
 }
 
+/** Run-ID prefix of every pipeline run of a report (see src/lib/server/generate.ts). */
+export const reportRunPrefix = (reportId: string) => `run_${reportId.slice(0, 8)}_`;
+
+/**
+ * Deletes the telemetry rows of one report (called when the report is deleted), so analytics never
+ * count runs whose report no longer exists.
+ */
+export async function deleteReportRuns(reportId: string): Promise<void> {
+  const prefix = reportRunPrefix(reportId);
+  const pruneLocal = () => {
+    if (!fs.existsSync(RUNS_FILE)) return;
+    const kept = readJsonl<{ run_id?: string }>(RUNS_FILE).filter((r) => !String(r.run_id ?? "").startsWith(prefix));
+    fs.writeFileSync(RUNS_FILE, kept.map((r) => JSON.stringify(r) + "\n").join(""), "utf8");
+  };
+  try {
+    pruneLocal(); // runs may also have landed in the local mirror while ClickHouse was down
+    const client = await getClient();
+    if (!client) return;
+    await client.command({
+      query: "ALTER TABLE copilot_runs DELETE WHERE startsWith(run_id, {prefix:String})",
+      query_params: { prefix },
+    });
+  } catch (err) {
+    console.error("[ClickHouse] deleteReportRuns failed:", err);
+  }
+}
+
 /**
  * Returns aggregated KPIs for the analytics dashboard (Tab 2).
  * Falls back to local JSONL data if ClickHouse is unreachable.
+ * With `runIdPrefixes`, only runs of those reports are counted (runs of deleted reports are left out).
  */
-export async function getAnalyticsKPIs(): Promise<AnalyticsKPIs> {
+export async function getAnalyticsKPIs(opts: { runIdPrefixes?: string[] } = {}): Promise<AnalyticsKPIs> {
+  const prefixes = opts.runIdPrefixes;
   try {
     const client = await getClient();
-    if (!client) return buildLocalKPIs();
+    if (!client) return buildLocalKPIs(prefixes);
+
+    const scope = prefixes ? "arrayExists(p -> startsWith(run_id, p), {prefixes:Array(String)})" : "1";
+    const query_params = prefixes ? { prefixes } : undefined;
 
     const [runsResult, evalsResult, flagResult, recentResult] =
       await Promise.all([
@@ -253,7 +285,9 @@ export async function getAnalyticsKPIs(): Promise<AnalyticsKPIs> {
               avg(conflict_count) AS avg_conflict,
               avg(duration_ms)   AS avg_duration
             FROM copilot_runs
+            WHERE ${scope}
           `,
+          query_params,
           format: "JSONEachRow",
         }),
         client.query({
@@ -271,12 +305,13 @@ export async function getAnalyticsKPIs(): Promise<AnalyticsKPIs> {
             FROM (
               SELECT arrayJoin(splitByChar(',', flag_categories)) AS category_part
               FROM copilot_runs
-              WHERE flag_categories != ''
+              WHERE flag_categories != '' AND ${scope}
             )
             GROUP BY category_part
             ORDER BY count DESC
             LIMIT 5
           `,
+          query_params,
           format: "JSONEachRow",
         }),
         client.query({
@@ -289,9 +324,11 @@ export async function getAnalyticsKPIs(): Promise<AnalyticsKPIs> {
               duration_ms,
               toString(created_at) AS created_at
             FROM copilot_runs
+            WHERE ${scope}
             ORDER BY created_at DESC
             LIMIT 10
           `,
+          query_params,
           format: "JSONEachRow",
         }),
       ]);
@@ -355,7 +392,7 @@ export async function getAnalyticsKPIs(): Promise<AnalyticsKPIs> {
     };
   } catch (err) {
     console.error("[ClickHouse] getAnalyticsKPIs failed, using local fallback:", err);
-    return buildLocalKPIs();
+    return buildLocalKPIs(prefixes);
   }
 }
 
@@ -378,8 +415,8 @@ type EvalRow = {
   score_completeness: number;
 };
 
-function buildLocalKPIs(): AnalyticsKPIs {
-  const runs = readJsonl<RunRow>(RUNS_FILE);
+function buildLocalKPIs(prefixes?: string[]): AnalyticsKPIs {
+  const runs = readJsonl<RunRow>(RUNS_FILE).filter((r) => !prefixes || prefixes.some((p) => String(r.run_id ?? "").startsWith(p)));
   const evals = readJsonl<EvalRow>(EVALS_FILE);
 
   const totalRuns = runs.length;

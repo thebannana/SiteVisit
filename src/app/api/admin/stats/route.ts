@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/server/session";
 import { listReports } from "@/lib/server/reports";
 import { listUsers } from "@/lib/server/users";
-import { getAnalyticsKPIs, type AnalyticsKPIs } from "@/lib/integrations/clickhouse";
+import { getAnalyticsKPIs, reportRunPrefix, type AnalyticsKPIs } from "@/lib/integrations/clickhouse";
 
 export const runtime = "nodejs";
 
@@ -27,7 +27,8 @@ export async function GET() {
 
   let telemetry: AnalyticsKPIs | null = null;
   try {
-    telemetry = await getAnalyticsKPIs();
+    // Only count pipeline runs of reports that still exist (runs of deleted reports are left out).
+    telemetry = await getAnalyticsKPIs({ runIdPrefixes: reports.map((r) => reportRunPrefix(r.id)) });
   } catch (err) {
     console.warn("[admin/stats] telemetry unavailable:", err);
   }

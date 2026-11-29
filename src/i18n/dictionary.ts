@@ -55,8 +55,6 @@ const en = {
   "login.verify": "Verify code",
   "login.savePassword": "Save password & sign in",
   "login.restart": "Didn’t get a code? Start again",
-  "login.panel.title": "Every site visit, documented and signed.",
-  "login.panel.text": "Photos, the conversation and the checklist in one place. The copilot fills it in; you review and sign with an SMS code.",
   "login.footer": "Protected by password and SMS verification.",
 
   // home
@@ -321,16 +319,6 @@ const en = {
   "inspector.value": "Value:",
   "inspector.noEvidence": "No evidence linked — nothing in photos or transcript supports a value.",
   "inspector.unassigned": "Unassigned photos · drag into a slot",
-  "sms.invalidPhone": "Enter the homeowner's number in international format, e.g. +49 170 1234567.",
-  "sms.empty": "Message is empty.",
-  "sms.unavailable": "The SMS service is not reachable right now.",
-  "sms.notSent": "Not sent: SMS service unavailable",
-  "sms.sent": "SMS sent to homeowner",
-  "sms.request": "Request from Homeowner",
-  "sms.title": "Request via SMS (Vonage)",
-  "sms.placeholder": "Homeowner mobile, e.g. +49 170 1234567",
-  "sms.chars": "{n} chars",
-  "sms.send": "Send SMS",
   "lightbox.alt": "Evidence photo",
 
   // print
@@ -467,8 +455,6 @@ const de: Dictionary = {
   "login.verify": "Code bestätigen",
   "login.savePassword": "Passwort speichern & anmelden",
   "login.restart": "Keinen Code erhalten? Neu starten",
-  "login.panel.title": "Jeder Vor-Ort-Termin, dokumentiert und unterschrieben.",
-  "login.panel.text": "Fotos, Gespräch und Checkliste an einem Ort. Der Copilot füllt sie aus; du prüfst und unterschreibst per SMS-Code.",
   "login.footer": "Geschützt durch Passwort und SMS-Bestätigung.",
 
   "home.hello": "Hallo, {name}",
@@ -723,16 +709,6 @@ const de: Dictionary = {
   "inspector.value": "Wert:",
   "inspector.noEvidence": "Keine Belege verknüpft — nichts in Fotos oder Transkript stützt einen Wert.",
   "inspector.unassigned": "Nicht zugeordnete Fotos · in ein Feld ziehen",
-  "sms.invalidPhone": "Gib die Nummer der Eigentümer:in im internationalen Format ein, z. B. +49 170 1234567.",
-  "sms.empty": "Die Nachricht ist leer.",
-  "sms.unavailable": "Der SMS-Dienst ist gerade nicht erreichbar.",
-  "sms.notSent": "Nicht gesendet: SMS-Dienst nicht verfügbar",
-  "sms.sent": "SMS an Eigentümer:in gesendet",
-  "sms.request": "Bei Eigentümer:in anfragen",
-  "sms.title": "Anfrage per SMS (Vonage)",
-  "sms.placeholder": "Mobilnummer Eigentümer:in, z. B. +49 170 1234567",
-  "sms.chars": "{n} Zeichen",
-  "sms.send": "SMS senden",
   "lightbox.alt": "Belegfoto",
 
   "print.eyebrow": "Bericht Vor-Ort-Termin",

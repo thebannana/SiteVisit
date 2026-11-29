@@ -9,14 +9,10 @@ import {
   ChevronDown,
   ExternalLink,
   Info,
-  Loader2,
-  MessageSquare,
   Mic,
   MousePointerClick,
-  Phone,
   Quote,
   Scale,
-  Send,
   X,
 } from "lucide-react";
 import type { ChecklistItem } from "@/types/checklist.types";
@@ -26,7 +22,6 @@ import { cn } from "@/lib/utils";
 import { StatusBadge, ConfidenceBar } from "./StatusBadge";
 import { describeValue, formatTime } from "./checklistLogic";
 import { PHOTO_DRAG_TYPE } from "./ChecklistRenderer";
-import { normalizePhone, postJson } from "./api";
 import { useI18n } from "./i18n";
 
 // ---------------------------------------------------------------------------------------------
@@ -224,10 +219,6 @@ type InspectorProps = {
   attentionItems: { item: ChecklistItem; result: FilledItemResult }[];
   onSelectItem: (id: string) => void;
   onOpenPhoto: (url: string) => void;
-  homeownerPhone: string;
-  onHomeownerPhone: (p: string) => void;
-  smsSent: Record<string, { at: string; demo: boolean }>;
-  onSmsSent: (itemId: string, demo: boolean) => void;
 };
 
 export function EvidenceInspector(p: InspectorProps) {
@@ -291,18 +282,6 @@ export function EvidenceInspector(p: InspectorProps) {
           </p>
         )}
 
-        {result.status === "missing" && (
-          <HomeownerSms
-            itemId={item.id}
-            runId={p.run?.runId}
-            defaultMessage={result.missingPrompt ?? `Could you send us: ${title}?`}
-            phone={p.homeownerPhone}
-            onPhone={p.onHomeownerPhone}
-            sent={p.smsSent[item.id]}
-            onSent={(demo) => p.onSmsSent(item.id, demo)}
-          />
-        )}
-
         {result.evidence.length ? (
           <EvidenceList evidence={result.evidence} onOpenPhoto={p.onOpenPhoto} />
         ) : (
@@ -327,98 +306,6 @@ function UnassignedTray({ run, onOpenPhoto }: { run: CopilotRunResult; onOpenPho
         ))}
       </div>
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------
-// Request from homeowner (Vonage SMS)
-
-function HomeownerSms({
-  runId,
-  defaultMessage,
-  phone,
-  onPhone,
-  sent,
-  onSent,
-}: {
-  itemId: string;
-  runId?: string;
-  defaultMessage: string;
-  phone: string;
-  onPhone: (p: string) => void;
-  sent?: { at: string; demo: boolean };
-  onSent: (demo: boolean) => void;
-}) {
-  const { t, formatTimeOfDay } = useI18n();
-  const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState(defaultMessage);
-  const [lastDefault, setLastDefault] = useState(defaultMessage);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  if (defaultMessage !== lastDefault) {
-    setLastDefault(defaultMessage);
-    setMessage(defaultMessage);
-    setOpen(false);
-    setError(null);
-  }
-
-  const send = async () => {
-    const to = normalizePhone(phone);
-    if (!to) return setError(t("sms.invalidPhone"));
-    if (!message.trim()) return setError(t("sms.empty"));
-    setBusy(true);
-    setError(null);
-    const r = await postJson<{ messageId?: string }>("/api/integrations/sms", { phone: to, missingItems: [message.trim().slice(0, 200)], visitId: runId });
-    setBusy(false);
-    if (r.kind === "ok") onSent(false);
-    else if (r.kind === "unavailable") setError(t("sms.unavailable"));
-    else setError(r.message);
-  };
-
-  if (sent) {
-    return (
-      <div className="flex items-center gap-2 rounded-xl bg-ok-bg px-3 py-2.5 text-xs text-ok">
-        <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.8} />
-        {sent.demo ? t("sms.notSent") : t("sms.sent")} · {formatTimeOfDay(sent.at)}
-      </div>
-    );
-  }
-
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="btn-primary h-10 w-full text-xs sm:h-9">
-        <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("sms.request")}
-      </button>
-    );
-  }
-
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        send();
-      }}
-      className="space-y-2 rounded-xl bg-subtle p-3"
-    >
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold">{t("sms.title")}</p>
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-1 text-fg-3 transition hover:bg-surface hover:text-fg" aria-label={t("common.cancel")}>
-          <X className="h-3.5 w-3.5" strokeWidth={1.8} />
-        </button>
-      </div>
-      <div className="flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 transition focus-within:border-fg focus-within:ring-2 focus-within:ring-ring sm:h-9">
-        <Phone className="h-3.5 w-3.5 shrink-0 text-fg-3" strokeWidth={1.6} />
-        <input type="tel" value={phone} onChange={(e) => onPhone(e.target.value)} placeholder={t("sms.placeholder")} className="w-full bg-transparent text-base outline-none placeholder:text-fg-3 sm:text-xs" />
-      </div>
-      <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} className="field resize-y py-2 sm:text-xs" />
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] tabular-nums text-fg-3">{t("sms.chars", { n: message.length })}</span>
-        <button type="submit" disabled={busy} className="btn-primary h-9 px-3 text-xs">
-          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" strokeWidth={1.8} />} {t("sms.send")}
-        </button>
-      </div>
-      <div aria-live="polite">{error && <p className="text-[11px] text-bad">{error}</p>}</div>
-    </form>
   );
 }
 

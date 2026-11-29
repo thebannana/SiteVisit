@@ -181,8 +181,7 @@ export function LoginForm() {
             </span>
             <span className="mt-auto h-7 w-full rounded-xl bg-subtle" />
           </div>
-          <p className="text-xl font-semibold tracking-tight text-fg">{t("login.panel.title")}</p>
-          <p className="mt-2 text-sm text-fg-2">{t("login.panel.text")}</p>
+          <p className="text-4xl font-semibold leading-tight tracking-tight text-fg">Reonic Site Visit Copilot</p>
         </div>
       </div>
     </div>

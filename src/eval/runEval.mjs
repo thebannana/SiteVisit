@@ -7,6 +7,9 @@
  *   node src/eval/runEval.mjs --deterministic      # TypeScript logic checks only, no Gemini
  *   EVAL_BASE_URL=http://localhost:3001 node src/eval/runEval.mjs
  *
+ * The eval route is admin-only: sign in as an admin in the browser, copy the value of the
+ * `sv_session` cookie (DevTools → Application → Cookies) and pass it as EVAL_SESSION=<value>.
+ *
  * Writes src/eval/results/eval-report.json (or eval-report.<visit>.json).
  */
 import fs from "node:fs/promises";
@@ -38,7 +41,9 @@ const t0 = Date.now();
 const { res, raw } = await new Promise((resolve, reject) => {
   const url = new URL(`${base}/api/pipeline/eval?${params}`);
   const lib = url.protocol === "https:" ? https : http;
-  const req = lib.get(url, { timeout: 0 }, (r) => {
+  const session = process.env.EVAL_SESSION?.trim();
+  const headers = session ? { cookie: `sv_session=${session}` } : {};
+  const req = lib.get(url, { timeout: 0, headers }, (r) => {
     let data = "";
     r.setEncoding("utf8");
     r.on("data", (c) => (data += c));
@@ -52,6 +57,10 @@ try {
 } catch {
   console.error(`HTTP ${res.status}: non-JSON response (is the dev server healthy? On Node < 22.12 start it with NODE_OPTIONS=--experimental-require-module).`);
   console.error(raw.slice(0, 400));
+  process.exit(1);
+}
+if (res.status === 401 || res.status === 403) {
+  console.error(`HTTP ${res.status}: the eval route is admin-only. Sign in as an admin and pass the sv_session cookie value as EVAL_SESSION (see the header of this file).`);
   process.exit(1);
 }
 if (!res.ok) {
