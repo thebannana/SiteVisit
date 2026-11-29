@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Check, ChevronLeft, ChevronRight, FileJson, Images, ListChecks, Loader2, MessageSquareText, Mic, Sparkles, Upload, X } from "lucide-react";
-import VoiceCopilotWidget from "./VoiceCopilotWidget";
+import Link from "next/link";
+import { AlertCircle, AudioLines, Check, ChevronLeft, ChevronRight, FileJson, Images, ListChecks, Loader2, MessageSquareText, Mic, Sparkles, Upload, X } from "lucide-react";
 import { PipelineProgress } from "./PipelineProgress";
 import { callApi, postJson } from "./api";
+import { formatDuration } from "./audio";
 import { useI18n } from "./i18n";
 import { cn } from "@/lib/utils";
 import type { MessageKey } from "@/i18n/dictionary";
-import type { ChecklistOption, Transcript, VoiceNote } from "@/lib/reportTypes";
+import type { ChecklistOption, Transcript, TranscriptionDetail, TranscriptionSummary } from "@/lib/reportTypes";
 import { formatDate } from "@/lib/format";
 
 type Photo = { file: File; url: string; name: string };
@@ -27,17 +28,20 @@ const isJunk = (f: File) => {
 };
 const isImage = (f: File) => /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
 
-export function NewVisitStepper() {
+export function NewVisitStepper({ initialTranscriptionId }: { initialTranscriptionId?: string }) {
   const router = useRouter();
   const { t, formatDate: formatDateUi } = useI18n();
   const [step, setStep] = useState(0);
-  const [transcript, setTranscript] = useState<{ name: string; data: Transcript } | null>(null);
-  const [voiceNotes, setVoiceNotes] = useState<VoiceNote[]>([]);
+  const [transcript, setTranscript] = useState<{ name: string; data: Transcript; savedId?: string } | null>(null);
+  const [saved, setSaved] = useState<TranscriptionSummary[] | null>(null);
+  const [savedError, setSavedError] = useState(false);
+  const [loadingSavedId, setLoadingSavedId] = useState<string | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [checklists, setChecklists] = useState<ChecklistOption[] | null>(null);
   const [checklistId, setChecklistId] = useState("default");
   // The default report name is data sent to the server, so it is not translated.
   const [title, setTitle] = useState(() => `Site visit ${formatDate(Date.now())}`);
+  const [titleTouched, setTitleTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<"idle" | "uploading" | "generating" | "done" | "failed">("idle");
 
@@ -52,6 +56,29 @@ export function NewVisitStepper() {
   };
   useEffect(() => {
     loadChecklists();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ------------------------------------------------------------------ saved transcriptions
+
+  const pickSaved = async (id: string) => {
+    setError(null);
+    setLoadingSavedId(id);
+    const r = await callApi<{ transcription: TranscriptionDetail }>(`/api/transcriptions/${id}`);
+    setLoadingSavedId(null);
+    if (r.kind !== "ok") return setError(r.kind === "error" ? r.message : t("new.saved.err"));
+    const tr = r.data.transcription;
+    setTranscript({ name: tr.title, data: tr.transcript, savedId: tr.id });
+    // Name the report after the recording unless the user already typed a name.
+    if (!titleTouched) setTitle(tr.title);
+  };
+
+  useEffect(() => {
+    callApi<{ transcriptions: TranscriptionSummary[] }>("/api/transcriptions").then((r) => {
+      if (r.kind === "ok") setSaved(r.data.transcriptions);
+      else setSavedError(true);
+    });
+    if (initialTranscriptionId) void pickSaved(initialTranscriptionId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -103,7 +130,7 @@ export function NewVisitStepper() {
 
   // ------------------------------------------------------------------ generate
 
-  const hasInput = !!transcript || voiceNotes.length > 0 || photos.length > 0;
+  const hasInput = !!transcript || photos.length > 0;
 
   const generate = async () => {
     if (!hasInput) return setError(t("new.err.noInput"));
@@ -114,7 +141,6 @@ export function NewVisitStepper() {
     form.append("title", title.trim());
     form.append("checklistId", checklistId);
     if (transcript) form.append("transcript", JSON.stringify(transcript.data));
-    if (voiceNotes.length) form.append("voiceNotes", JSON.stringify(voiceNotes));
     photos.forEach((p) => form.append("photos", p.file, p.name));
 
     const created = await callApi<{ id: string }>("/api/reports", { method: "POST", body: form });
@@ -178,51 +204,72 @@ export function NewVisitStepper() {
 
       <section className="card mt-4 p-5 sm:p-6">
         {step === 0 && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-base font-semibold tracking-tight">{t("new.transcript.title")}</h2>
-              <p className="mt-0.5 text-sm text-fg-2">{t("new.transcript.text")}</p>
-              {transcript ? (
-                <FileRow
-                  icon={<FileJson className="h-4 w-4" strokeWidth={1.6} />}
-                  label={t("new.transcript.loaded", { name: transcript.name, n: transcript.data.segments.length })}
-                  removeLabel={t("common.remove")}
-                  onClear={() => setTranscript(null)}
-                />
-              ) : (
-                <DropZone accept=".json,application/json" text={t("new.transcript.drop")} onFiles={(f) => f[0] && readTranscript(f[0])} />
-              )}
-            </div>
-            <div className="flex items-center gap-3 text-[11px] font-semibold tracking-wider text-fg-3 uppercase">
-              <span className="h-px flex-1 bg-line" /> {t("new.andOr")} <span className="h-px flex-1 bg-line" />
-            </div>
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight">
-                <Mic className="h-4 w-4" strokeWidth={1.6} /> {t("new.voice.title")}
-              </h2>
-              <p className="mt-0.5 mb-3 text-sm text-fg-2">{t("new.voice.text")}</p>
-              {/* The voice widget is rendered as-is; it keeps its own light styling, so it sits on a light card in both themes. */}
-              <div className="rounded-2xl border border-line bg-white p-4 text-slate-900 [color-scheme:light]">
-                <VoiceCopilotWidget onVoiceNote={(n) => setVoiceNotes((prev) => [...prev, { timestamp: n.timestamp, quote: n.quote }])} />
+          <div>
+            <h2 className="text-base font-semibold tracking-tight">{t("new.conv.title")}</h2>
+            <p className="mt-0.5 text-sm text-fg-2">{t("new.conv.text")}</p>
+
+            {transcript ? (
+              <FileRow
+                icon={transcript.savedId ? <AudioLines className="h-4 w-4" strokeWidth={1.6} /> : <FileJson className="h-4 w-4" strokeWidth={1.6} />}
+                label={t("new.transcript.loaded", { name: transcript.name, n: transcript.data.segments.length })}
+                removeLabel={t("common.remove")}
+                onClear={() => setTranscript(null)}
+              />
+            ) : (
+              <div className="mt-5 space-y-6">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold">{t("new.saved.title")}</h3>
+                    <Link href="/transcriptions" className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-2 underline decoration-line-strong underline-offset-2 hover:text-fg">
+                      <Mic className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("new.saved.record")}
+                    </Link>
+                  </div>
+                  {savedError ? (
+                    <p className="mt-2 text-sm text-bad">{t("new.saved.err")}</p>
+                  ) : !saved ? (
+                    <p className="mt-3 flex items-center gap-2 text-sm text-fg-2">
+                      <Loader2 className="h-4 w-4 animate-spin" /> {t("new.saved.loading")}
+                    </p>
+                  ) : saved.length === 0 ? (
+                    <p className="mt-2 rounded-xl border border-dashed border-line-strong px-4 py-4 text-center text-sm text-fg-2">{t("new.saved.empty")}</p>
+                  ) : (
+                    <ul className="mt-2 max-h-72 divide-y divide-line overflow-y-auto rounded-xl border border-line">
+                      {saved.map((s) => (
+                        <li key={s.id}>
+                          <button
+                            type="button"
+                            onClick={() => pickSaved(s.id)}
+                            disabled={loadingSavedId !== null}
+                            className="flex w-full items-center gap-3 bg-surface px-4 py-3 text-left transition hover:bg-subtle disabled:opacity-60"
+                          >
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-subtle">
+                              {loadingSavedId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <AudioLines className="h-4 w-4" strokeWidth={1.6} />}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-medium">{s.title}</span>
+                              <span className="block truncate text-xs text-fg-2">
+                                {t("new.saved.meta", { date: formatDateUi(s.createdAt), duration: formatDuration(s.durationMs), n: s.segmentCount })}
+                              </span>
+                            </span>
+                            <ChevronRight className="h-4 w-4 shrink-0 text-fg-3" strokeWidth={1.8} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3 text-[11px] font-semibold tracking-wider text-fg-3 uppercase">
+                  <span className="h-px flex-1 bg-line" /> {t("new.or")} <span className="h-px flex-1 bg-line" />
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-semibold">{t("new.transcript.title")}</h3>
+                  <p className="mt-0.5 text-xs text-fg-2">{t("new.transcript.text")}</p>
+                  <DropZone accept=".json,application/json" text={t("new.transcript.drop")} onFiles={(f) => f[0] && readTranscript(f[0])} />
+                </div>
               </div>
-              {voiceNotes.length > 0 && (
-                <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line">
-                  {voiceNotes.map((n, i) => (
-                    <li key={i} className="flex items-start gap-2 bg-surface px-3 py-2.5 text-sm text-fg">
-                      <span className="min-w-0 flex-1 break-words">“{n.quote}”</span>
-                      <button
-                        type="button"
-                        aria-label={t("new.removeNote")}
-                        onClick={() => setVoiceNotes((prev) => prev.filter((_, j) => j !== i))}
-                        className="rounded-lg p-1 text-fg-3 transition hover:bg-subtle hover:text-fg"
-                      >
-                        <X className="h-4 w-4" strokeWidth={1.8} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            )}
           </div>
         )}
 
@@ -291,7 +338,10 @@ export function NewVisitStepper() {
               {t("new.reportName")}
               <input
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setTitleTouched(true);
+                }}
                 maxLength={200}
                 disabled={busy}
                 placeholder={t("new.reportName.placeholder")}
@@ -300,7 +350,6 @@ export function NewVisitStepper() {
             </label>
             <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line text-sm">
               <Summary ok={!!transcript} text={transcript ? t("new.summary.transcript", { name: transcript.name }) : t("new.summary.noTranscript")} />
-              <Summary ok={voiceNotes.length > 0} text={t("new.summary.voiceNotes", { n: voiceNotes.length })} />
               <Summary ok={photos.length > 0} text={t("new.summary.photos", { n: photos.length })} />
               <Summary ok text={t("new.summary.checklist", { name: checklists?.find((c) => c.id === checklistId)?.name ?? "…" })} />
             </ul>

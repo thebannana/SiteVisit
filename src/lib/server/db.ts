@@ -1,6 +1,6 @@
 /**
  * Local SQLite store (Node's built-in `node:sqlite`, no extra dependency).
- * Holds users, login sessions, reports, saved checklist templates and pending sign requests.
+ * Holds users, login sessions, reports, saved checklist templates, recorded transcriptions and pending sign requests.
  * The file lives in ./data/ (git-ignored). ClickHouse stays the analytics/telemetry store.
  */
 import fs from "node:fs";
@@ -66,6 +66,18 @@ CREATE TABLE IF NOT EXISTS checklists (
   created_by TEXT NOT NULL REFERENCES users(id),
   created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS transcriptions (
+  id TEXT PRIMARY KEY,
+  owner_id TEXT NOT NULL REFERENCES users(id),
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  language TEXT,
+  duration_ms INTEGER NOT NULL DEFAULT 0,
+  transcript_json TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS transcriptions_owner ON transcriptions(owner_id, created_at);
 
 CREATE TABLE IF NOT EXISTS sign_requests (
   id TEXT PRIMARY KEY,

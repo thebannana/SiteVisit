@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BarChart3, FolderOpen, Home, LogOut, Menu, PlusCircle, Sun, Users, X } from "lucide-react";
+import { AudioLines, BarChart3, FolderOpen, Home, LogOut, Menu, PlusCircle, Sun, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MessageKey } from "@/i18n/dictionary";
 import { LocaleToggle, useI18n } from "./i18n";
@@ -16,6 +16,7 @@ type NavLink = { href: string; label: MessageKey; Icon: typeof Home; exact?: boo
 const MAIN_LINKS: NavLink[] = [
   { href: "/", label: "nav.home", Icon: Home, exact: true },
   { href: "/reports/new", label: "nav.newVisit", Icon: PlusCircle },
+  { href: "/transcriptions", label: "nav.transcriptions", Icon: AudioLines },
   { href: "/reports", label: "nav.reports", Icon: FolderOpen, exact: true },
 ];
 const ADMIN_LINKS: NavLink[] = [
