@@ -47,4 +47,17 @@ export type ReportDetail = ReportSummary & {
 
 export type ItemChange = { value?: string | string[] | null; imageParts?: Record<string, string[]> };
 
-export type ChecklistOption = { id: string; name: string; builtIn: boolean; createdAt: number | null; blocks: number };
+/** A conversation recorded in the app and transcribed by Gemini (same Transcript shape as an imported file). */
+export type TranscriptionSummary = {
+  id: string;
+  title: string;
+  summary: string;
+  language: string | null;
+  durationMs: number;
+  createdAt: number;
+  segmentCount: number;
+  speakerCount: number;
+};
+export type TranscriptionDetail = TranscriptionSummary & { transcript: Transcript };
+
+export type ChecklistOption ={ id: string; name: string; builtIn: boolean; createdAt: number | null; blocks: number };
