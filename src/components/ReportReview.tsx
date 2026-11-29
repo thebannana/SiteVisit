@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, ChevronLeft, FileDown, Filter, Loader2, Lock, PenLine, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronLeft, FileDown, Filter, Loader2, Lock, LockOpen, PenLine, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import type { ChecklistItem, SignatureItem } from "@/types/checklist.types";
 import type { FilledItemResult } from "@/types/copilot";
 import type { ItemChange, ReportDetail } from "@/lib/reportTypes";
@@ -14,6 +14,8 @@ import { EvidenceInspector, PhotoLightbox, RedFlagsBanner } from "./RightPanel";
 import { PipelineProgress } from "./PipelineProgress";
 import { SignModal, type SignTarget } from "./SignModal";
 import { SummaryPlayer } from "./SummaryPlayer";
+import { ReopenModal } from "./ReopenModal";
+import { ReportHistory } from "./ReportHistory";
 import { callApi } from "./api";
 import { useI18n } from "./i18n";
 
@@ -35,7 +37,7 @@ function optimistic(items: Items, itemId: string, change: ItemChange): Items {
   };
 }
 
-export function ReportReview({ initial, generatingNow }: { initial: ReportDetail; generatingNow: boolean }) {
+export function ReportReview({ initial, generatingNow, canReopen }: { initial: ReportDetail; generatingNow: boolean; canReopen: boolean }) {
   const router = useRouter();
   const { t, formatDate, formatDateTime } = useI18n();
   const [report, setReport] = useState(initial);
@@ -47,6 +49,7 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [signTarget, setSignTarget] = useState<SignTarget | null>(null);
+  const [reopening, setReopening] = useState(false);
   const [homeownerPhone, setHomeownerPhone] = useState("");
   const [smsSent, setSmsSent] = useState<Record<string, { at: string; demo: boolean }>>({});
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -58,7 +61,7 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
   const lockedSegments = useMemo(() => lockedSegmentKeys(checklist, Object.keys(report.signatures)), [checklist, report.signatures]);
   const signatures = useMemo(() => {
     const out: Record<string, SignatureRecord> = {};
-    for (const [id, s] of Object.entries(report.signatures)) out[id] = { signedAt: s.signedAt, signerName: s.signerName, segmentKey: s.segmentKey };
+    for (const [id, s] of Object.entries(report.signatures)) out[id] = { signedAt: s.signedAt, signerName: s.signerName, signerRole: s.signerRole, phoneHint: s.phoneHint, segmentKey: s.segmentKey };
     return out;
   }, [report.signatures]);
 
@@ -214,9 +217,16 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
             )}
             {report.result && <SummaryPlayer reportId={report.id} version={report.updatedAt} />}
             {closed ? (
-              <Link href={`/reports/${report.id}/print`} target="_blank" className="btn-primary h-9 px-3.5 text-xs">
-                <FileDown className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("review.savePdf")}
-              </Link>
+              <>
+                {canReopen && (
+                  <button type="button" onClick={() => setReopening(true)} className="btn-secondary h-9 px-3 text-xs">
+                    <LockOpen className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("review.reopen")}
+                  </button>
+                )}
+                <Link href={`/reports/${report.id}/print`} target="_blank" className="btn-primary h-9 px-3.5 text-xs">
+                  <FileDown className="h-3.5 w-3.5" strokeWidth={1.8} /> {t("review.savePdf")}
+                </Link>
+              </>
             ) : (
               <>
                 <button type="button" onClick={deleteDraft} className="btn-secondary h-9 px-3 text-xs">
@@ -321,6 +331,7 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
               attentionOnly={attentionOnly}
               readOnly={closed}
             />
+            <ReportHistory events={report.events} />
           </section>
 
           <aside className="space-y-6 border-t border-line bg-canvas p-4 sm:p-5 lg:overflow-y-auto lg:border-t-0 lg:border-l">
@@ -350,6 +361,19 @@ export function ReportReview({ initial, generatingNow }: { initial: ReportDetail
             setReport(r);
             setItems(r.items);
             setSignTarget(null);
+            router.refresh();
+          }}
+        />
+      )}
+      {reopening && (
+        <ReopenModal
+          reportId={report.id}
+          signatureCount={Object.keys(report.signatures).length}
+          onClose={() => setReopening(false)}
+          onReopened={(r) => {
+            setReport(r);
+            setItems(r.items);
+            setReopening(false);
             router.refresh();
           }}
         />

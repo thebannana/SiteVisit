@@ -12,6 +12,8 @@ const SIGN_TTL_MS = 10 * 60 * 1000;
 const Body = z.object({
   itemIds: z.array(z.string().max(100)).max(100),
   phone: z.string().max(30).optional(),
+  /** Full name of the customer / other person signing (not used for your own signatures). */
+  signerName: z.string().trim().max(100).optional(),
 });
 
 /**
@@ -30,6 +32,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (body instanceof NextResponse) return body;
 
   let phone = user.phone;
+  let signerName: string | null = null;
   if (body.itemIds.length === 0) {
     if (hasSignatureItems(row)) return jsonError("Sign the checklist’s signature fields instead.", 400);
   } else {
@@ -38,7 +41,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (t.signer === "other") {
       const p = normalizePhone(body.phone ?? "");
       if (!p) return jsonError("Enter the signer’s phone number in international format.", 400);
+      if (!body.signerName || body.signerName.length < 2) return jsonError("Enter the signer’s full name.", 400);
       phone = p;
+      signerName = body.signerName;
     }
   }
 
@@ -58,7 +63,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
   const id = newId();
   db()
-    .prepare("INSERT INTO sign_requests (id, report_id, user_id, item_ids_json, phone, verify_request_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .run(id, reportId, user.id, JSON.stringify(body.itemIds), phone, verifyId, now(), now() + SIGN_TTL_MS);
+    .prepare(
+      "INSERT INTO sign_requests (id, report_id, user_id, item_ids_json, phone, signer_name, verify_request_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .run(id, reportId, user.id, JSON.stringify(body.itemIds), phone, signerName, verifyId, now(), now() + SIGN_TTL_MS);
   return NextResponse.json({ signRequestId: id, phoneHint: maskPhone(phone), demo: isDemoMode() });
 }

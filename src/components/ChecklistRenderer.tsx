@@ -24,6 +24,7 @@ import type {
   SignatureItem,
 } from "@/types/checklist.types";
 import type { FilledItemResult } from "@/types/copilot";
+import type { SignerRole } from "@/lib/reportTypes";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "./StatusBadge";
 import { MiniMarkdown } from "./MiniMarkdown";
@@ -33,7 +34,7 @@ import { useI18n } from "./i18n";
 /** Drag payload used when dragging a photo from the Evidence Inspector / unassigned tray into an ImagePart slot. */
 export const PHOTO_DRAG_TYPE = "application/x-copilot-photo";
 
-export type SignatureRecord = { signedAt: string; signerName: string; segmentKey: string };
+export type SignatureRecord = { signedAt: string; signerName: string; signerRole?: SignerRole; phoneHint?: string; segmentKey: string };
 
 type Props = {
   checklist: Checklist;
@@ -533,9 +534,17 @@ function SignatureCard({
         </div>
       </div>
       {signature ? (
-        <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-medium text-ok">
-          <Lock className="h-3 w-3" strokeWidth={2} /> {t("cl.signedBy", { name: signature.signerName, date: formatDateTime(signature.signedAt) })}
-        </span>
+        <div className="flex flex-col items-end gap-0.5 text-right">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-2.5 py-1 text-xs font-medium text-ok">
+            <Lock className="h-3 w-3" strokeWidth={2} />
+            {t("cl.signedByName", { name: signature.signerName })}
+            {signature.signerRole && <span className="font-normal opacity-80">· {t(`cl.role.${signature.signerRole}`)}</span>}
+          </span>
+          <span className="text-[11px] text-fg-3">
+            {formatDateTime(signature.signedAt)}
+            {signature.phoneHint && ` · ${t("cl.smsVerified", { hint: signature.phoneHint.replace(/•/g, "") })}`}
+          </span>
+        </div>
       ) : readOnly ? (
         <span className="text-xs text-fg-3">{t("cl.notSigned")}</span>
       ) : (

@@ -10,6 +10,8 @@ import type { CopilotRunResult, FilledItemResult } from "@/types/copilot";
 import type {
   ItemChange,
   ReportDetail,
+  ReportEvent,
+  ReportEventType,
   ReportStatus,
   ReportSummary,
   SignatureEntry,
@@ -104,6 +106,7 @@ export function toDetail(row: Row): ReportDetail {
     result: parseJson<CopilotRunResult | null>(row.result_json, null),
     items: parseJson<Record<string, FilledItemResult>>(row.items_json, {}),
     signatures: parseJson<Record<string, SignatureEntry>>(row.signatures_json, {}),
+    events: listReportEvents(String(row.id)),
   };
 }
 
@@ -279,10 +282,10 @@ export function signTargets(row: Row, itemIds: string[]) {
   return { targets, signer: userSigned ? ("user" as const) : ("other" as const) };
 }
 
-/** Records verified signatures; closes the report when every visible signature is signed. */
-export function recordSignatures(reportId: string, entries: Record<string, SignatureEntry>) {
+/** Records verified signatures; closes the report when every visible signature is signed. Returns whether it closed. */
+export function recordSignatures(reportId: string, entries: Record<string, SignatureEntry>): { closed: boolean } {
   const row = getReportRow(reportId);
-  if (!row || row.status !== "draft") return;
+  if (!row || row.status !== "draft") return { closed: false };
   const detail = toDetail(row);
   const signatures = { ...detail.signatures, ...entries };
   const required = requiredSignatures(detail.checklist, detail.items);
@@ -291,12 +294,58 @@ export function recordSignatures(reportId: string, entries: Record<string, Signa
   db()
     .prepare("UPDATE reports SET signatures_json = ?, status = ?, closed_at = ?, updated_at = ? WHERE id = ?")
     .run(JSON.stringify(signatures), complete ? "closed" : "draft", complete ? t : null, t, reportId);
+  return { closed: complete };
 }
 
 /** For checklists without any Signature item: the user closes the report with one SMS code. */
 export function closeWithoutSignatureItems(reportId: string) {
   const t = now();
   db().prepare("UPDATE reports SET status = 'closed', closed_at = ?, updated_at = ? WHERE id = ? AND status = 'draft'").run(t, t, reportId);
+}
+
+// ---------------------------------------------------------------------------------------------
+// History and reopening
+
+export function addReportEvent(
+  reportId: string,
+  actor: { id: string | null; name: string },
+  type: ReportEventType,
+  reason: string | null = null,
+  details: Record<string, unknown> | null = null,
+) {
+  db()
+    .prepare("INSERT INTO report_events (id, report_id, user_id, actor_name, type, reason, details_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(newId(), reportId, actor.id, actor.name, type, reason, details ? JSON.stringify(details) : null, now());
+}
+
+export function listReportEvents(reportId: string): ReportEvent[] {
+  return db()
+    .prepare("SELECT * FROM report_events WHERE report_id = ? ORDER BY created_at, rowid")
+    .all(reportId)
+    .map((e) => ({
+      id: String(e.id),
+      type: e.type as ReportEventType,
+      actorName: String(e.actor_name),
+      reason: e.reason ? String(e.reason) : null,
+      details: parseJson<Record<string, unknown> | null>(e.details_json, null),
+      createdAt: Number(e.created_at),
+    }));
+}
+
+/** The owner of a report and admins may reopen it after it was closed. */
+export const canReopen = (user: AppUser, row: Row) => row.status === "closed" && canAccess(user, row);
+
+/**
+ * Turns a closed report back into a draft so mistakes can be fixed. Every signature confirmed the
+ * old content, so all are removed (kept in the history) and the report has to be signed again.
+ */
+export function reopenReport(reportId: string, actor: AppUser, reason: string) {
+  const row = getReportRow(reportId);
+  if (!row || row.status !== "closed") return false;
+  const previous = Object.values(parseJson<Record<string, SignatureEntry>>(row.signatures_json, {}));
+  db().prepare("UPDATE reports SET status = 'draft', closed_at = NULL, signatures_json = '{}', updated_at = ? WHERE id = ? AND status = 'closed'").run(now(), reportId);
+  addReportEvent(reportId, { id: actor.id, name: `${actor.firstName} ${actor.lastName}` }, "reopened", reason, { previousSignatures: previous });
+  return true;
 }
 
 export function hasSignatureItems(row: Row) {

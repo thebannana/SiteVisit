@@ -91,7 +91,7 @@ export default async function PrintReportPage({ params }: { params: Promise<{ id
                               return (
                                 <tr key={item.id} className="align-top">
                                   <td className="w-1/2 py-1 pr-3 font-medium">{item.title}</td>
-                                  <td className="py-1">{s ? t("print.signedBy", { name: s.signerName, date: formatDateTime(s.signedAt), hint: s.phoneHint }) : t("print.notSigned")}</td>
+                                  <td className="py-1">{s ? t("print.signedBy", { name: s.signerRole ? `${s.signerName} (${t(`cl.role.${s.signerRole}`)})` : s.signerName, date: formatDateTime(s.signedAt), hint: s.phoneHint }) : t("print.notSigned")}</td>
                                 </tr>
                               );
                             }
@@ -124,6 +124,28 @@ export default async function PrintReportPage({ params }: { params: Promise<{ id
               )}
             </section>
           ),
+        )}
+
+        {report.events.length > 0 && (
+          <section className="mt-6 break-inside-avoid">
+            <h2 className="mb-2 text-sm font-bold uppercase tracking-wide">{t("print.history")}</h2>
+            <ul className="space-y-1 text-xs">
+              {report.events.map((e) => {
+                const d = e.details ?? {};
+                const line =
+                  e.type === "signed"
+                    ? t("history.signed", { name: String(d.signerName ?? e.actorName) })
+                    : e.type === "closed"
+                      ? t("history.closed", { name: e.actorName })
+                      : `${t("history.reopened", { name: e.actorName })}${e.reason ? `: “${e.reason}”` : ""}`;
+                return (
+                  <li key={e.id}>
+                    <span className="text-slate-500">{formatDateTime(e.createdAt)}</span> · {line}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
       </main>
     </div>

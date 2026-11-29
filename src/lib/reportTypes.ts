@@ -10,11 +10,27 @@ export type VoiceNote = { timestamp: string; quote: string };
 
 export type StoredPhoto = { fileName: string; url: string; size: number };
 
+export type SignerRole = "consultant" | "customer" | "other";
+
 export type SignatureEntry = {
   signedAt: string;
   signerName: string;
+  /** Missing on signatures recorded before roles were stored. */
+  signerRole?: SignerRole;
   phoneHint: string;
   segmentKey: string;
+};
+
+export type ReportEventType = "signed" | "closed" | "reopened";
+
+export type ReportEvent = {
+  id: string;
+  type: ReportEventType;
+  actorName: string;
+  reason: string | null;
+  /** signed: { signerName, signerRole, fields: string[] }; reopened: { previousSignatures: SignatureEntry[] } */
+  details: Record<string, unknown> | null;
+  createdAt: number;
 };
 
 export type StatusCounts = { filled: number; verified: number; conflict: number; missing: number; total: number };
@@ -43,6 +59,8 @@ export type ReportDetail = ReportSummary & {
   result: CopilotRunResult | null;
   items: Record<string, FilledItemResult>;
   signatures: Record<string, SignatureEntry>;
+  /** Audit trail, oldest first. */
+  events: ReportEvent[];
 };
 
 export type ItemChange = { value?: string | string[] | null; imageParts?: Record<string, string[]> };
