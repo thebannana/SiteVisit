@@ -50,8 +50,9 @@ export async function generateReport(id: string): Promise<{ ok: true } | { ok: f
       .run(JSON.stringify(result), JSON.stringify(result.items), now(), id);
     return { ok: true };
   } catch (err) {
+    // Full details (stack, upstream API errors) stay in the server log only.
     console.error(`[reports] generation failed for ${id}:`, err);
-    const message = err instanceof Error ? err.message : "Generation failed.";
+    const message = "The AI could not process this visit. Please try again; if it keeps failing, check the server log.";
     db().prepare("UPDATE reports SET run_error = ?, updated_at = ? WHERE id = ?").run(message.slice(0, 1000), now(), id);
     return { ok: false, error: message };
   } finally {

@@ -82,7 +82,7 @@ export async function GET() {
   } catch (err) {
     console.error("[Analytics] GET error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to fetch KPIs" },
+      { error: "Failed to fetch KPIs" },
       { status: 500 }
     );
   }
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("[Analytics] POST error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to log run" },
+      { error: "Failed to log run" },
       { status: 500 }
     );
   }
