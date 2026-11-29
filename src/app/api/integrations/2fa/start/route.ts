@@ -58,7 +58,7 @@ function resolvePrivateKey(): string {
 
   // File path resolution
   if (!raw.startsWith("-----")) {
-    const resolved = path.resolve(process.cwd(), raw);
+    const resolved = path.resolve(/*turbopackIgnore: true*/ process.cwd(), raw);
     if (fs.existsSync(resolved)) {
       return fs.readFileSync(resolved, "utf8");
     }
@@ -135,7 +135,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          err instanceof Error ? err.message : "Failed to start verification",
+          "Failed to start verification",
       },
       { status: 500 }
     );

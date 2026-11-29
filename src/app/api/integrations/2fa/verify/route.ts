@@ -48,7 +48,7 @@ function isDemoMode(): boolean {
 function resolvePrivateKey(): string {
   const raw = process.env.VONAGE_PRIVATE_KEY ?? "./private.key";
   if (!raw.startsWith("-----")) {
-    const resolved = path.resolve(process.cwd(), raw);
+    const resolved = path.resolve(/*turbopackIgnore: true*/ process.cwd(), raw);
     if (fs.existsSync(resolved)) {
       return fs.readFileSync(resolved, "utf8");
     }
@@ -124,6 +124,6 @@ export async function POST(req: NextRequest) {
     }
 
     console.error("[2FA/verify] Vonage Verify v2 error:", err);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Verification failed" }, { status: 500 });
   }
 }

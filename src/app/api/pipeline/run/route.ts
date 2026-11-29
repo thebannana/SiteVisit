@@ -223,7 +223,7 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("POST /api/pipeline/run error:", err);
-    const message = err instanceof Error ? err.message : "Unexpected pipeline execution error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    // Details stay in the server log; the client only gets a generic message.
+    return NextResponse.json({ error: "Unexpected pipeline execution error" }, { status: 500 });
   }
 }

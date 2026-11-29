@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
     console.error("[SMS] Vonage SMS error:", err);
     return NextResponse.json(
       {
-        error: err instanceof Error ? err.message : "Failed to send SMS",
+        error: "Failed to send SMS",
       },
       { status: 500 }
     );
